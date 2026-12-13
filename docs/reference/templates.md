@@ -33,10 +33,32 @@ The listings below are included from the package source and always match the rel
 --8<-- "src/daisy_forms/templates/daisy_forms/form.html"
 ```
 
+**daisy_forms/fieldset.html** — Renders one entry of a form's `fieldsets`: a titled `<fieldset>`, a collapsible `<details>`, or bare rows for the trailing group of unlisted fields. The `fieldset` context variable has `title`, `description`, `rows`, `collapsible`, `extra_class`, and `has_errors`.
+
+```django
+--8<-- "src/daisy_forms/templates/daisy_forms/fieldset.html"
+```
+
+**daisy_forms/\_fieldset_rows.html** — Renders a fieldset's rows. A row with several fields is wrapped in its `grid_class`.
+
+```django
+--8<-- "src/daisy_forms/templates/daisy_forms/_fieldset_rows.html"
+```
+
 **daisy_forms/formset.html** — Renders a formset: the management form, non-form errors, then each form.
 
 ```django
 --8<-- "src/daisy_forms/templates/daisy_forms/formset.html"
+```
+
+**daisy_forms/formset_dynamic.html** and **daisy_forms/formset_table.html** — Opt-in formsets for `daisy_forms/js/formset.js`, as cards or as table rows. See [Formsets](../guide/formsets.md). They share these partials:
+
+- `_formset_wrapper.html` renders the `data-daisy-formset` wrapper, with translated labels as data attributes, the management form, non-form errors, the layout body (`_formset_cards.html` or `_formset_table_body.html`), the Add button, and the live region.
+- `_formset_card.html` renders one form as a card.
+- `_formset_row.html` renders one form as a `<tbody>`, and `_formset_cell.html` one field as a cell labelled by its header (through the `{% daisy_cell %}` tag).
+
+```django
+--8<-- "src/daisy_forms/templates/daisy_forms/_formset_wrapper.html"
 ```
 
 ## Field templates
@@ -62,6 +84,8 @@ The listings below are included from the package source and always match the rel
 ```django
 --8<-- "src/daisy_forms/templates/daisy_forms/field_horizontal.html"
 ```
+
+`DaisyHorizontalFormRenderer` uses this template for every field.
 
 ## Widget templates
 
@@ -101,6 +125,12 @@ The renderer swaps these in on a copy of stock RadioSelect, CheckboxSelectMultip
 
 ```django
 --8<-- "src/daisy_forms/templates/daisy_forms/widgets/checkbox_select_inline.html"
+```
+
+**daisy_forms/widgets/\_optgroups.html** — Shared by the four choice templates. Renders each optgroup as `role="group"` labelled by its heading (`aria-label` when the field has no id), and ungrouped options directly.
+
+```django
+--8<-- "src/daisy_forms/templates/daisy_forms/widgets/_optgroups.html"
 ```
 
 **daisy_forms/widgets/clearable_file_input.html** — Renders ClearableFileInput with the current file link and clear checkbox.

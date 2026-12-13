@@ -19,6 +19,7 @@ _VIEWPORTS: Final[dict[str, dict[str, int]]] = {
     "desktop": {"width": 1280, "height": 900},
     "mobile": {"width": 390, "height": 844},
 }
+_COLOR_SCHEMES: Final = ("light", "dark")
 
 __all__ = ["get_cli", "main"]
 
@@ -60,22 +61,23 @@ def _capture_images(*, base_url: str, output_dir: Path) -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
-            for name, viewport in _VIEWPORTS.items():
-                page = browser.new_page(viewport=viewport)
-                try:
-                    response = page.goto(
-                        f"{base_url}/__preview__/", wait_until="networkidle"
-                    )
-                    if response is None or not response.ok:
-                        raise RuntimeError(
-                            f"Could not load the field preview at {viewport}."
+            for scheme in _COLOR_SCHEMES:
+                for name, viewport in _VIEWPORTS.items():
+                    page = browser.new_page(viewport=viewport, color_scheme=scheme)
+                    try:
+                        response = page.goto(
+                            f"{base_url}/__preview__/", wait_until="networkidle"
                         )
-                    page.locator('[data-testid="component-demo"]').screenshot(
-                        path=str(output_dir / f"widget-attrs-{name}.png"),
-                        animations="disabled",
-                    )
-                finally:
-                    page.close()
+                        if response is None or not response.ok:
+                            raise RuntimeError(
+                                f"Could not load the field preview at {viewport}."
+                            )
+                        page.locator('[data-testid="component-demo"]').screenshot(
+                            path=str(output_dir / f"widget-attrs-{scheme}-{name}.png"),
+                            animations="disabled",
+                        )
+                    finally:
+                        page.close()
         finally:
             browser.close()
 

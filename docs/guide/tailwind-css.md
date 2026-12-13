@@ -65,7 +65,7 @@ Path-based `@source` breaks across virtual environments and containers, so use `
 
 ## Template scanning
 
-Tailwind scans files as plain text, so dynamically built class names are invisible. The package guarantees that every class literal appears in the generated file. If you override package templates, Tailwind scans them normally since they live in your project.
+Tailwind scans files as plain text, so dynamically built class names are invisible. The package guarantees that every class literal appears in the generated file. If you override package templates or define wrapper classes in Cotton components, ensure those project files are included in Tailwind's source scan. Keep utility class names as complete literals so Tailwind can detect them.
 
 ## Verifying the build
 

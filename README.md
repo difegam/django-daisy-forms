@@ -83,12 +83,17 @@ and troubleshooting.
 - **The server has the final say.** Errors come from Django validation and use
   the same `aria-invalid` and `aria-describedby` ids Django already generates.
 - **One tag for per-field control.** `{% daisy_field %}` merges classes, passes
-  attributes such as `hx-*`, and opts fields into horizontal layouts, inline
-  choices, or text addons. It refuses inline event handlers.
+  attributes such as `hx-*` (including validated Cotton `attrs` mappings), and
+  opts fields into horizontal layouts, inline choices, or text addons. It keeps
+  widget `class` separate from outer `wrapper_class` and refuses inline event
+  handlers.
 - **CSS that can't drift.** A management command writes the Tailwind
   `@source inline()` file, and `--check` fails CI when it is out of date.
 - **Small footprint.** One runtime dependency, Django. Forms need no
   JavaScript; an optional script adds rows to dynamic formsets.
+
+Django Cotton is optional. See the [Cotton integration guide](docs/guide/cotton.md)
+for an app-owned field component pattern.
 
 ## Agent skill
 
@@ -163,9 +168,13 @@ choice labels. The package's default and horizontal templates render it;
 custom field templates must use `field.label_class` themselves. Add the class
 to your Tailwind source or safelist if your project does not otherwise use it.
 Every other name becomes a widget attribute except `label`, `label_class`,
-`template`, `choices`, `prefix`, and `suffix`. Inline handlers (`on*`, `hx-on*`,
-`x-on*`, `x-init`) and the managed `aria-invalid` and `aria-describedby`
-attributes raise a `TemplateSyntaxError` when the template is compiled.
+`wrapper_class`, `template`, `choices`, `prefix`, and `suffix`. Use
+`widget_attrs=attrs` when a template component already has a mapping of
+attributes to forward to the widget. Its keys and values are validated and
+rendered by Django; it cannot override managed accessibility attributes. Inline
+handlers (`on*`, `hx-on*`, `x-on*`, `x-init`) and the managed `aria-invalid` and
+`aria-describedby` attributes raise a `TemplateSyntaxError` when the template is
+compiled.
 
 <p align="center">
   <img alt="The daisy_field tag renders an input with input-sm and hx attributes, then a field with onclick fails with TemplateSyntaxError: Attribute is not allowed: onclick" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/field.gif" width="880">

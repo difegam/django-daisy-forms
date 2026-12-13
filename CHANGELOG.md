@@ -11,6 +11,11 @@ release.
 
 ### Added
 
+- `wrapper_class` for per-field outer layout classes and `widget_attrs` for
+  forwarding a validated HTML attribute mapping to a widget. This supports
+  optional Cotton adapters without making Cotton a runtime dependency.
+- A Django Cotton integration guide covering component props, widget and
+  wrapper attribute ownership, HTMX, template partials, and Tailwind scanning.
 - `just release-notes`, which drafts the version bump, CHANGELOG entry, and
   GitHub release notes from git history with `claude -p`.
 - `DaisyHorizontalFormRenderer`, which renders every field with

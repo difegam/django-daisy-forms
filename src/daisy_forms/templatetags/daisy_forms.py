@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -44,10 +45,42 @@ class DaisyFieldNode(template.Node):
             )
 
         clone = copy.copy(bound_field)
-        clone.apply_options(
-            (name, option_text(expression.resolve(context)))
-            for name, expression in self.attributes
-        )
+        options: list[tuple[str, str | bool]] = []
+        for name, expression in self.attributes:
+            value = expression.resolve(context)
+            if name == "widget_attrs":
+                if not isinstance(value, Mapping):
+                    raise TemplateSyntaxError("widget_attrs must resolve to a mapping.")
+                for attr_name, attr_value in value.items():
+                    if not isinstance(attr_name, str) or not is_allowed_attribute(
+                        attr_name
+                    ):
+                        raise TemplateSyntaxError(
+                            f"Attribute is not allowed: {attr_name}"
+                        )
+                    if attr_name in {
+                        "label",
+                        "label_class",
+                        "wrapper_class",
+                        "template",
+                        "choices",
+                        "prefix",
+                        "suffix",
+                    }:
+                        raise TemplateSyntaxError(
+                            f"widget_attrs cannot set field option: {attr_name}"
+                        )
+                    if attr_value is None:
+                        continue
+                    if not isinstance(attr_value, (str, bool)):
+                        raise TemplateSyntaxError(
+                            f"widget_attrs values must be strings or booleans: "
+                            f"{attr_name}"
+                        )
+                    options.append((attr_name, attr_value))
+            else:
+                options.append((name, option_text(value)))
+        clone.apply_options(options)
         return clone.as_field_group()
 
 

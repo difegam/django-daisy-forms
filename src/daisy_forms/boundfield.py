@@ -57,6 +57,7 @@ _INLINE_DAISY_TEMPLATES: Final[Mapping[str, str]] = {
 
 
 _RESERVED_ATTRIBUTES: Final = frozenset({"aria-invalid", "aria-describedby"})
+_ATTRIBUTE_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_:.-]*$")
 _INLINE_HANDLER_RE: Final = re.compile(r"^(?:data-)?(?:on|hx-on|x-on|x-init)")
 
 
@@ -72,7 +73,9 @@ def is_allowed_attribute(name: str) -> bool:
     """Return whether a field option or widget attribute name may be set."""
 
     lowered = name.lower()
-    return not (_INLINE_HANDLER_RE.match(lowered) or lowered in _RESERVED_ATTRIBUTES)
+    return bool(_ATTRIBUTE_NAME_RE.fullmatch(name)) and not (
+        _INLINE_HANDLER_RE.match(lowered) or lowered in _RESERVED_ATTRIBUTES
+    )
 
 
 def _declared_field_options(form: BaseForm, name: str) -> Mapping[str, object]:
@@ -140,8 +143,9 @@ class DaisyBoundField(BoundField):
 
     template_override: str | None = None
     label_class: str | None = None
+    wrapper_class: str | None = None
 
-    extra_attrs: Mapping[str, str] = MappingProxyType({})
+    extra_attrs: Mapping[str, str | bool] = MappingProxyType({})
 
     choice_layout: str | None = None
     prefix: str | None = None
@@ -155,25 +159,32 @@ class DaisyBoundField(BoundField):
                 (key, option_text(value)) for key, value in options.items()
             )
 
-    def apply_options(self, options: Iterable[tuple[str, str]]) -> None:
+    def apply_options(self, options: Iterable[tuple[str, str | bool]]) -> None:
         """Apply ``{% daisy_field %}``-style options to this bound field."""
 
         extra_attrs = dict(self.extra_attrs)
         for name, value in options:
+            text_value = str(value)
             if name == "label":
-                self.label = value
+                self.label = text_value
             elif name == "label_class":
-                self.label_class = value
+                self.label_class = text_value
+            elif name == "wrapper_class":
+                self.wrapper_class = text_value
             elif name == "template":
-                self.template_override = value
+                self.template_override = text_value
             elif name == "choices":
-                self.choice_layout = value
+                self.choice_layout = text_value
             elif name == "prefix":
-                self.prefix = value
+                self.prefix = text_value
             elif name == "suffix":
-                self.suffix = value
+                self.suffix = text_value
             elif name == "class":
-                extra_attrs["class"] = merge_class(extra_attrs.get("class"), value)
+                if not isinstance(value, str):
+                    raise TemplateSyntaxError("class must be a string.")
+                extra_attrs["class"] = merge_class(
+                    cast(str | None, extra_attrs.get("class")), value
+                )
             else:
                 extra_attrs[name] = value
         self.extra_attrs = extra_attrs
@@ -290,11 +301,14 @@ class DaisyBoundField(BoundField):
             widget.template_name = inline_template
         merged_attrs = cast(dict[str, str | bool], dict(attrs or {}))
         for key, value in self.extra_attrs.items():
-            merged_attrs[key] = (
-                merge_class(cast(str | None, merged_attrs.get("class")), value)
-                if key == "class"
-                else value
-            )
+            if key == "class":
+                if not isinstance(value, str):
+                    raise TemplateSyntaxError("class must be a string.")
+                merged_attrs[key] = merge_class(
+                    cast(str | None, merged_attrs.get("class")), value
+                )
+            else:
+                merged_attrs[key] = value
         rendered_widget = super().as_widget(widget, merged_attrs, only_initial)
         if not has_addons:
             return rendered_widget

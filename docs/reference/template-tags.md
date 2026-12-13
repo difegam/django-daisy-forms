@@ -28,6 +28,12 @@ django-daisy-forms provides one template tag: `{% daisy_field %}`. This page doc
 {% daisy_field form.email label_class="font-semibold text-primary" %}
 ```
 
+**wrapper_class** — Appends classes to the outer field group, leaving the widget's `class` available for control styling:
+
+```django
+{% daisy_field form.email wrapper_class="md:col-span-2" %}
+```
+
 Affects the primary label for ordinary fields, the standalone label for checkbox/toggle fields, and the legend for grouped choices, but not individual choice option labels.
 
 **template** — Overrides the field template:
@@ -69,6 +75,20 @@ error styles the whole group:
 {% daisy_field form.price prefix="$" suffix="USD" class+="input-sm" %}
 ```
 
+**widget_attrs** — Applies a mapping of widget attributes, useful when a
+template component forwards its remaining HTML attributes as a dictionary:
+
+```django
+{% daisy_field form.email widget_attrs=attrs %}
+```
+
+Keys follow the same rules as named widget attributes. Values must be strings
+or booleans; `None` values are omitted. `class` is appended to the widget's
+existing classes, and Django renders/escapes the resulting widget attributes.
+Field options such as `label` and `wrapper_class` cannot be set through this
+mapping. Inline event handlers and package-managed attributes such as
+`aria-describedby` and `aria-invalid` remain disallowed.
+
 ## Attributes
 
 Any other keyword argument becomes a widget attribute:
@@ -78,6 +98,9 @@ Any other keyword argument becomes a widget attribute:
 {% daisy_field form.search placeholder="Search..." %}
 {% daisy_field form.quantity min="1" max="100" %}
 ```
+
+Use named attributes for simple cases and `widget_attrs` when the caller already
+has a mapping, such as a Cotton component's `attrs` dictionary.
 
 Both `class=` and `class+=` append to daisyUI classes:
 

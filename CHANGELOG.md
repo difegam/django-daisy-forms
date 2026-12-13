@@ -54,6 +54,12 @@ button, table, and collapse classes.
 
 ### Changed
 
+- `{% daisy_field %}` arguments, `widget_attrs` keys, and `daisy_fields` keys
+  share one name check. Names are lowercased before checking and rendering, so
+  `daisy_fields = {"email": {"Label": ...}}` sets the label rather than
+  rendering a `Label` attribute, and `widget_attrs` can't be passed as an
+  attribute. `widget_attrs` rejects `required: False` and `disabled: False`,
+  which Django overrides from the field.
 - Attribute names in `daisy_fields` now follow the same pattern as
   `{% daisy_field %}` attributes, so keys such as `@click` and `:class` raise
   `ImproperlyConfigured`. Use `x-bind:class`; inline handlers stay disallowed.

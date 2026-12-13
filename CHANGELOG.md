@@ -40,6 +40,10 @@ button, table, and collapse classes.
 
 ### Fixed
 
+- In `field_horizontal.html` and `DaisyHorizontalFormRenderer`, choice fields
+  rendered as a `<fieldset>` now place their legend beside the choices from the
+  `md` breakpoint. Browsers never lay out a `<legend>` as a flex item, so it
+  stayed above them. Regenerate the `daisy_forms_css` output after upgrading.
 - Explicitly declared untitled fieldsets now retain their description and extra
   classes instead of rendering only their fields.
 - Table formsets now preserve hidden initial values and hidden fields even when

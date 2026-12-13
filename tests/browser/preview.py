@@ -49,6 +49,11 @@ class FormPreview(forms.Form):
         required=False,
     )
     price = forms.DecimalField(help_text="Billed monthly.")
+    tier = forms.ChoiceField(
+        choices=[("free", "Free"), ("paid", "Paid")],
+        widget=forms.RadioSelect,
+        required=False,
+    )
 
 
 def preview_form(request: HttpRequest) -> HttpResponse:

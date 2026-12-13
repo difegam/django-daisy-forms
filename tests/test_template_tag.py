@@ -113,6 +113,9 @@ class WrapperBranchForm(forms.Form):
 
 
 _HORIZONTAL = "fieldset gap-2 md:flex md:flex-row md:items-start md:gap-6"
+_HORIZONTAL_FIELDSET = (
+    "fieldset gap-2 md:grid-cols-[12rem_1fr] md:items-start md:gap-x-6"
+)
 
 
 @pytest.mark.parametrize(
@@ -123,7 +126,11 @@ _HORIZONTAL = "fieldset gap-2 md:flex md:flex-row md:items-start md:gap-6"
         ("plan", "field.html", '<fieldset class="fieldset wrap-x"'),
         ("email", "field_horizontal.html", f'<div class="{_HORIZONTAL} wrap-x">'),
         ("agree", "field_horizontal.html", f'<div class="{_HORIZONTAL} wrap-x">'),
-        ("plan", "field_horizontal.html", f'<fieldset class="{_HORIZONTAL} wrap-x"'),
+        (
+            "plan",
+            "field_horizontal.html",
+            f'<fieldset class="{_HORIZONTAL_FIELDSET} wrap-x"',
+        ),
     ],
     ids=[
         "stacked-input",
@@ -440,7 +447,7 @@ class LabelClassForm(forms.Form):
         (
             "plan",
             "daisy_forms/field_horizontal.html",
-            '<legend class="fieldset-legend md:w-48 md:shrink-0 font-semibold">',
+            '<legend class="fieldset-legend md:float-left md:w-48 font-semibold">',
         ),
     ],
     ids=[

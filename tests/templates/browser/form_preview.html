@@ -49,6 +49,9 @@
         <legend class="px-1 text-base font-semibold">Billing</legend>
         {% daisy_field form.price prefix="$" suffix="USD" %}
       </fieldset>
+      <div data-testid="horizontal-choices">
+        {% daisy_field form.tier template="daisy_forms/field_horizontal.html" choices="inline" %}
+      </div>
       <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
         <button class="btn btn-ghost w-full sm:w-auto" type="reset">Reset</button>
         <button class="btn btn-primary w-full sm:w-auto" type="submit">Validate fields</button>

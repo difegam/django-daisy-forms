@@ -1,6 +1,6 @@
 [project]
 name = "django-daisy-forms"
-version = "0.1.0"
+version = "0.2.0"
 description = "daisyUI 5 forms for Django, rendered through Django's own form renderer"
 readme = "README.md"
 authors = [{ name = "Diego Gamboa", email = "difegam3@gmail.com" }]

@@ -18,13 +18,27 @@
 </head>
 <body>
   <main>
-    <h1>Form layout preview</h1>
-    <p class="intro">A regular Django template can compose renderer fields into the sections your form needs.</p>
+    <h1>Field component preview</h1>
+    <p class="intro">Keep wrapper layout separate from the attributes Django renders on each widget.</p>
     <form method="post" action="{% url 'form_preview' %}">
       {% csrf_token %}
-      <fieldset class="rounded-box border border-base-300 p-4 md:p-6">
-        <legend class="px-1 text-base font-semibold">Account</legend>
-        {% daisy_field form.email template="daisy_forms/field_horizontal.html" label_class="font-semibold" %}
+      <fieldset data-testid="component-demo" class="rounded-box border border-base-300 p-4 md:p-6">
+        <legend class="px-1 text-base font-semibold">Reusable field adapter</legend>
+        <div class="grid items-start gap-6 lg:grid-cols-2">
+          <div class="min-w-0">
+            <h2 class="text-lg font-semibold">Pass attributes to the widget</h2>
+            <p class="mt-2 text-sm text-base-content/70">A Cotton component can forward its remaining attribute mapping to <code>widget_attrs</code>.</p>
+            <pre class="mt-4 overflow-x-auto rounded-box bg-neutral p-4 text-sm text-neutral-content"><code class="whitespace-pre-wrap break-words">{{ example_code }}</code></pre>
+          </div>
+          <div class="min-w-0 rounded-box bg-base-200 p-4 md:p-6">
+            <h2 class="mb-4 text-base font-semibold">Rendered Django fields</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              {% daisy_field form.email template="daisy_forms/field_horizontal.html" wrapper_class="md:col-span-2" widget_attrs=widget_attrs %}
+              {% daisy_field form.company %}
+              {% daisy_field form.role %}
+            </div>
+          </div>
+        </div>
       </fieldset>
       <fieldset class="rounded-box border border-base-300 p-4 md:p-6">
         <legend class="px-1 text-base font-semibold">Plan and features</legend>

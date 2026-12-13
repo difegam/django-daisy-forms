@@ -29,11 +29,21 @@ with daisyUI classes yourself.
 | --- | --- |
 | `label="Work email"` | Replaces the label text |
 | `label_class="font-semibold"` | Appends classes to the main label or the choice-group legend, not to option labels |
+| `wrapper_class="md:col-span-2"` | Appends layout classes to the outer field group |
 | `template="daisy_forms/field_horizontal.html"` | Uses another field template. The horizontal one stacks on mobile and puts label and control side by side from `md` |
 | `choices="inline"` | Lays out stock `RadioSelect`/`CheckboxSelectMultiple` options in a wrapping row. `inline` is the only value. Optgroups render as labelled `role="group"` blocks in either layout |
 | `prefix="$"` `suffix="USD"` | Joins escaped plain-text addons to a stock single-line input. Addons copy the input's size, color and error modifiers |
 | `class="..."` or `class+="..."` | Both append to the daisyUI classes |
 | any other `name="value"` | Becomes a widget attribute, for example `hx-post`, `placeholder`, `autocomplete` or `data-*` |
+| `widget_attrs=attrs` | Forwards a mapping of widget attributes, for example from an app-owned Cotton component |
+
+`widget_attrs` keys use the same allowlist as named attributes, so Alpine
+`@click`/`:class` shorthands are rejected. Values must be strings, numbers, or
+booleans; numbers render as strings, `None` values are skipped, `class` appends to daisyUI
+classes, and Django escapes the rendered values. `required: False` and
+`disabled: False` are rejected because Django re-adds them from the field.
+Names are lowercased in every path, so `Label` is the `label` option. Field options and
+renderer-managed accessibility attributes cannot be set through this mapping.
 
 Rules, all enforced with `TemplateSyntaxError`:
 
@@ -72,8 +82,10 @@ daisy_fields = {
 - A tuple is a row of 2–4 fields (`md:grid-cols-N`); row fields stay stacked under the
   horizontal renderer. `"collapse"` makes a `<details>` section that opens on errors.
 - Unlisted visible fields render after the fieldsets; hidden fields render at the end.
-- `daisy_fields` takes the same options as `{% daisy_field %}` and applies everywhere the
-  field renders. Unknown names and banned attributes raise `ImproperlyConfigured`.
+- `daisy_fields` takes the field options and named widget attributes and applies
+  everywhere the field renders. `widget_attrs` is tag-only and raises in
+  `daisy_fields`. Unknown names
+  and banned attributes raise `ImproperlyConfigured`.
 
 ## Dynamic formsets
 

@@ -74,6 +74,11 @@ css-check:
 css-preview: css-check
     npm --prefix tests/tailwind run build:preview
 
+[doc("Regenerate the responsive widget attribute demo images")]
+[group("docs")]
+demo-images: css-preview
+    PYTHONPATH=. uv run --group browser python scripts/generate_demo_images.py
+
 # Browser checks
 [doc("Install Playwright, Chromium, and the browser CLI")]
 [group("browser")]

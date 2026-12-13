@@ -62,12 +62,14 @@ argument is a settings file, template, form module or directory to work on.
   `<input>`, `<select>` or `<textarea>` markup for a form field, and never add component
   classes such as `input`, `select`, `textarea`, `checkbox`, `radio` or `toggle`. The
   renderer adds them. `input-bordered` is a daisyUI 4 class and does not exist in daisyUI 5.
-- `{% daisy_field %}` has built-in options: `label=`, `label_class=`, `template=`,
-  `choices="inline"`, `prefix=` and `suffix=`. Use them instead of custom markup.
+- `{% daisy_field %}` has built-in options: `label=`, `label_class=`, `wrapper_class=`, `template=`,
+  `choices="inline"`, `prefix=`, `suffix=`, and `widget_attrs=` for a validated
+  mapping. Use them instead of custom markup.
 - Sections and rows come from an admin-style `fieldsets` attribute on the form, and
   per-field options for `{{ form }}` from a `daisy_fields` mapping. Do not reach for
   django-crispy-forms or hand-built layouts for these.
-- `class=` and `class+=` both append to the daisyUI classes. Neither replaces them.
+- `class=` and `class+=` both append to the daisyUI control classes. Neither replaces
+  them. Use `wrapper_class=` for grid, spacing, or responsive classes on the field group.
 - These attributes raise `TemplateSyntaxError` when the template compiles: `on*`,
   `hx-on*`, `x-on*`, `x-init` (with or without a `data-` prefix), `aria-invalid` and
   `aria-describedby`. Use `hx-*` attributes or a script, and use `help_text` to describe

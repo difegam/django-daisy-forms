@@ -130,3 +130,23 @@ def test_widget_attrs_rejects_false_for_attributes_django_sets(
 
     with pytest.raises(TemplateSyntaxError, match=hint):
         template.render(Context({"form": EmailForm(), "attrs": {name: False}}))
+
+
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_rendering_does_not_mutate_inputs() -> None:
+    form = EmailForm()
+    declared = {"email": {"class": "input-sm", "hx-post": "/validate/"}}
+    setattr(form, "daisy_fields", declared)  # noqa: B010
+    widget_attrs = {"Class": "input-primary", "hx-trigger": "blur", "title": None}
+    expected_declared = {"email": dict(declared["email"])}
+    expected_widget_attrs = dict(widget_attrs)
+    expected_widget = dict(form.fields["email"].widget.attrs)
+
+    Template(
+        "{% load daisy_forms %}{% daisy_field form.email widget_attrs=attrs %}"
+        "{% daisy_field form.email widget_attrs=attrs %}"
+    ).render(Context({"form": form, "attrs": widget_attrs}))
+
+    assert declared == expected_declared
+    assert widget_attrs == expected_widget_attrs
+    assert form.fields["email"].widget.attrs == expected_widget

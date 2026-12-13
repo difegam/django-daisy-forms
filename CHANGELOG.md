@@ -54,6 +54,9 @@ button, table, and collapse classes.
 
 ### Changed
 
+- Attribute names in `daisy_fields` now follow the same pattern as
+  `{% daisy_field %}` attributes, so keys such as `@click` and `:class` raise
+  `ImproperlyConfigured`. Use `x-bind:class`; inline handlers stay disallowed.
 - Grouped choices (optgroups) in `RadioSelect` and `CheckboxSelectMultiple`
   render each group as `<div role="group">` labelled by a `fieldset-legend`
   heading instead of a bare `<div>`.

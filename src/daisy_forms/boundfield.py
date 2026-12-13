@@ -58,7 +58,23 @@ _INLINE_DAISY_TEMPLATES: Final[Mapping[str, str]] = {
 
 _RESERVED_ATTRIBUTES: Final = frozenset({"aria-invalid", "aria-describedby"})
 _ATTRIBUTE_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_:.-]*$")
-_INLINE_HANDLER_RE: Final = re.compile(r"^(?:data-)?(?:on|hx-on|x-on|x-init)")
+# "@" is Alpine's shorthand for x-on; the name pattern already rejects it, and
+# listing it here keeps the handler policy explicit if that pattern widens.
+_INLINE_HANDLER_RE: Final = re.compile(r"^(?:data-)?(?:on|hx-on|x-on|x-init|@)")
+
+# field option -> DaisyBoundField attribute it sets
+_FIELD_OPTION_ATTRIBUTES: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "label": "label",
+        "label_class": "label_class",
+        "wrapper_class": "wrapper_class",
+        "template": "template_override",
+        "choices": "choice_layout",
+        "prefix": "prefix",
+        "suffix": "suffix",
+    }
+)
+FIELD_OPTIONS: Final = frozenset(_FIELD_OPTION_ATTRIBUTES)
 
 
 def merge_class(existing: str | None, extra: str) -> str:
@@ -69,8 +85,18 @@ def option_text(value: object) -> str:
     return "" if value is None else str(value)
 
 
+def _class_value(value: str | bool | None) -> str | None:
+    return value if isinstance(value, str) else None
+
+
 def is_allowed_attribute(name: str) -> bool:
-    """Return whether a field option or widget attribute name may be set."""
+    """Return whether a field option or widget attribute name may be set.
+
+    The name must be a plain attribute name (letters, digits, ``_ : . -``, not
+    starting with a digit or punctuation), must not be an inline event handler
+    such as ``onclick``, ``hx-on:*``, ``x-on:*`` or ``@click``, and must not be
+    an accessibility attribute the field manages itself.
+    """
 
     lowered = name.lower()
     return bool(_ATTRIBUTE_NAME_RE.fullmatch(name)) and not (
@@ -98,6 +124,11 @@ def _declared_field_options(form: BaseForm, name: str) -> Mapping[str, object]:
             f"{form_name}.daisy_fields[{name!r}] must be a mapping."
         )
     for option in options:
+        if option == "widget_attrs":
+            raise ImproperlyConfigured(
+                f"{form_name}.daisy_fields[{name!r}]: widget_attrs is only "
+                "supported by {% daisy_field %}; declare attributes as flat keys."
+            )
         if not is_allowed_attribute(str(option)):
             raise ImproperlyConfigured(
                 f"{form_name}.daisy_fields[{name!r}]: attribute is not allowed: "
@@ -164,26 +195,13 @@ class DaisyBoundField(BoundField):
 
         extra_attrs = dict(self.extra_attrs)
         for name, value in options:
-            text_value = str(value)
-            if name == "label":
-                self.label = text_value
-            elif name == "label_class":
-                self.label_class = text_value
-            elif name == "wrapper_class":
-                self.wrapper_class = text_value
-            elif name == "template":
-                self.template_override = text_value
-            elif name == "choices":
-                self.choice_layout = text_value
-            elif name == "prefix":
-                self.prefix = text_value
-            elif name == "suffix":
-                self.suffix = text_value
+            if name in _FIELD_OPTION_ATTRIBUTES:
+                setattr(self, _FIELD_OPTION_ATTRIBUTES[name], str(value))
             elif name == "class":
                 if not isinstance(value, str):
                     raise TemplateSyntaxError("class must be a string.")
                 extra_attrs["class"] = merge_class(
-                    cast(str | None, extra_attrs.get("class")), value
+                    _class_value(extra_attrs.get("class")), value
                 )
             else:
                 extra_attrs[name] = value
@@ -301,11 +319,9 @@ class DaisyBoundField(BoundField):
             widget.template_name = inline_template
         merged_attrs = cast(dict[str, str | bool], dict(attrs or {}))
         for key, value in self.extra_attrs.items():
-            if key == "class":
-                if not isinstance(value, str):
-                    raise TemplateSyntaxError("class must be a string.")
+            if key == "class" and isinstance(value, str):
                 merged_attrs[key] = merge_class(
-                    cast(str | None, merged_attrs.get("class")), value
+                    _class_value(merged_attrs.get("class")), value
                 )
             else:
                 merged_attrs[key] = value

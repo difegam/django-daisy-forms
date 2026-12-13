@@ -61,9 +61,29 @@ def test_daisy_field_tag_merges_with_declared_options() -> None:
         ({"email": {"aria-invalid": "true"}}, "not allowed: aria-invalid"),
         ({"email": "input-sm"}, "must be a mapping"),
         (["email"], "must be a mapping"),
+        ({"email": {"widget_attrs": {"x": "y"}}}, "widget_attrs is only supported"),
+        ({"email": {"@click": "x()"}}, "not allowed: @click"),
+        ({"email": {":class": "x"}}, "not allowed: :class"),
     ],
-    ids=["unknown-field", "handler", "managed-aria", "options-type", "dict-type"],
+    ids=[
+        "unknown-field",
+        "handler",
+        "managed-aria",
+        "options-type",
+        "dict-type",
+        "widget-attrs",
+        "alpine-on-shorthand",
+        "alpine-bind-shorthand",
+    ],
 )
 def test_invalid_daisy_fields_raise(daisy_fields: object, message: str) -> None:
     with pytest.raises(ImproperlyConfigured, match=message):
         render("{{ form }}", make_form(daisy_fields))
+
+
+def test_declared_wrapper_class_is_applied_and_escaped() -> None:
+    output = render(
+        "{{ form }}", make_form({"email": {"wrapper_class": 'md:col-span-2 "x'}})
+    )
+
+    assert '<div class="fieldset md:col-span-2 &quot;x">' in output

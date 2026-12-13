@@ -58,9 +58,7 @@ _INLINE_DAISY_TEMPLATES: Final[Mapping[str, str]] = {
 
 _RESERVED_ATTRIBUTES: Final = frozenset({"aria-invalid", "aria-describedby"})
 _ATTRIBUTE_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_:.-]*$")
-# "@" is Alpine's shorthand for x-on; the name pattern already rejects it, and
-# listing it here keeps the handler policy explicit if that pattern widens.
-_INLINE_HANDLER_RE: Final = re.compile(r"^(?:data-)?(?:on|hx-on|x-on|x-init|@)")
+_INLINE_HANDLER_RE: Final = re.compile(r"^(?:data-)?(?:on|hx-on|x-on|x-init)")
 
 # field option -> DaisyBoundField attribute it sets
 _FIELD_OPTION_ATTRIBUTES: Final[Mapping[str, str]] = MappingProxyType(
@@ -85,7 +83,7 @@ def option_text(value: object) -> str:
     return "" if value is None else str(value)
 
 
-def _class_value(value: str | bool | None) -> str | None:
+def _str_or_none(value: str | bool | None) -> str | None:
     return value if isinstance(value, str) else None
 
 
@@ -94,7 +92,7 @@ def is_allowed_attribute(name: str) -> bool:
 
     The name must be a plain attribute name (letters, digits, ``_ : . -``, not
     starting with a digit or punctuation), must not be an inline event handler
-    such as ``onclick``, ``hx-on:*``, ``x-on:*`` or ``@click``, and must not be
+    such as ``onclick``, ``hx-on:*`` or ``x-on:*``, and must not be
     an accessibility attribute the field manages itself.
     """
 
@@ -201,7 +199,7 @@ class DaisyBoundField(BoundField):
                 if not isinstance(value, str):
                     raise TemplateSyntaxError("class must be a string.")
                 extra_attrs["class"] = merge_class(
-                    _class_value(extra_attrs.get("class")), value
+                    _str_or_none(extra_attrs.get("class")), value
                 )
             else:
                 extra_attrs[name] = value
@@ -321,7 +319,7 @@ class DaisyBoundField(BoundField):
         for key, value in self.extra_attrs.items():
             if key == "class" and isinstance(value, str):
                 merged_attrs[key] = merge_class(
-                    _class_value(merged_attrs.get("class")), value
+                    _str_or_none(merged_attrs.get("class")), value
                 )
             else:
                 merged_attrs[key] = value

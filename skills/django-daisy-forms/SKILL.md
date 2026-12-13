@@ -10,7 +10,7 @@ description: >-
 argument-hint: "[setup|form|tailwind|htmx|review] [path]"
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # django-daisy-forms
@@ -20,7 +20,7 @@ setting switches every `{{ form }}`, `{{ formset }}` and `{{ field.as_field_grou
 The renderer adds the daisyUI classes, error variants and ARIA attributes. Templates
 never write them by hand.
 
-This skill describes django-daisy-forms **0.1.0**. Its version always equals the
+This skill describes django-daisy-forms **0.2.0**. Its version always equals the
 package release it documents. Before writing code, compare it with the installed
 package (`uv pip show django-daisy-forms` or `python -m pip show django-daisy-forms`):
 

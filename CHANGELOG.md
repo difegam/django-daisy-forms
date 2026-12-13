@@ -9,6 +9,8 @@ release.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 ### Added
 
 - `wrapper_class` for per-field outer layout classes and `widget_attrs` for
@@ -116,5 +118,6 @@ First public release.
   Previously, an invalid field showed neutral addons around a red input, and
   `class+="input-sm"` left the addons at full size.
 
-[Unreleased]: https://github.com/difegam/django-daisy-forms/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/difegam/django-daisy-forms/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/difegam/django-daisy-forms/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/difegam/django-daisy-forms/releases/tag/v0.1.0

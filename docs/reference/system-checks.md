@@ -22,7 +22,7 @@ Warning: `FORM_RENDERER` is not set to `DaisyFormRenderer` or a subclass. It is 
 FORM_RENDERER = "daisy_forms.renderers.DaisyFormRenderer"
 ```
 
-Without this setting, forms will not render with daisyUI markup. Ignore this warning if you are using a custom renderer that subclasses DaisyFormRenderer, testing the package without the renderer, or using a different renderer for specific forms.
+Without this setting, forms will not render with daisyUI markup. Subclasses of `DaisyFormRenderer`, including `DaisyHorizontalFormRenderer`, pass the check. Ignore this warning if you are testing the package without the renderer or using a different renderer for specific forms.
 
 ## Running checks
 

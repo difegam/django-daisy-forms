@@ -17,9 +17,10 @@ def test_form_preview_layouts_addons_and_errors(preview_server: str) -> None:
 
             email_label = page.locator('label[for="id_email"]')
             email = page.locator("#id_email")
-            assert email.get_attribute("hx-post") == "/__preview__/validate-email/"
+            assert email.get_attribute("hx-post") == "/validate/email/"
             assert email.get_attribute("hx-trigger") == "blur changed"
-            assert email.get_attribute("data-component") == "field-adapter"
+            assert email.get_attribute("data-component") == "adapter"
+            assert '"/validate/email/"' in page.locator("pre").inner_text()
             email_class = email.get_attribute("class")
             assert email_class is not None and "input-sm" in email_class.split()
             email_group = page.locator(".md\\:col-span-2")

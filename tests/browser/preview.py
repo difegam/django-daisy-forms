@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from django import forms
@@ -56,17 +57,12 @@ def preview_form(request: HttpRequest) -> HttpResponse:
         form.is_valid()
     widget_attrs = {
         "class": "input-sm",
-        "hx-post": "/__preview__/validate-email/",
+        "hx-post": "/validate/email/",
         "hx-trigger": "blur changed",
-        "data-component": "field-adapter",
+        "data-component": "adapter",
     }
     example_code = (
-        "attrs = {\n"
-        '  "class": "input-sm",\n'
-        '  "hx-post": "/validate/email/",\n'
-        '  "hx-trigger": "blur changed",\n'
-        '  "data-component": "field-adapter",\n'
-        "}\n\n"
+        f"attrs = {json.dumps(widget_attrs, indent=2)}\n\n"
         "{% daisy_field form.email\n"
         '  wrapper_class="md:col-span-2"\n'
         "  widget_attrs=attrs %}"

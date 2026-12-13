@@ -69,4 +69,4 @@ The field component forwards widget-level HTMX attributes, while the view choose
 
 See [HTMX form validation](../recipes/htmx-form-validation.md) for a complete response example. Cotton's [attribute](https://django-cotton.com/docs/attributes), [attribute proxying](https://django-cotton.com/docs/attribute-proxying), [component](https://django-cotton.com/docs/components), and [slot](https://django-cotton.com/docs/c-slot) documentation covers the component syntax.
 
-For the research and UnitBridge compatibility rationale, see [Django Cotton adoption](../research/django-cotton-adoption.md) and [the rendering ecosystem review](../research/django-form-rendering-ecosystem.md).
+For background on this integration pattern, see [Django Cotton adoption](../research/django-cotton-adoption.md) and [the rendering ecosystem review](../research/django-form-rendering-ecosystem.md).

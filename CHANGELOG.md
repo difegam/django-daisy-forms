@@ -13,6 +13,45 @@ release.
 
 - `just release-notes`, which drafts the version bump, CHANGELOG entry, and
   GitHub release notes from git history with `claude -p`.
+- `DaisyHorizontalFormRenderer`, which renders every field with
+  `field_horizontal.html`. Set it as `FORM_RENDERER` or as a form's
+  `default_renderer`.
+- `fieldsets` form attribute, shaped like the Django admin's, that groups
+  `{{ form }}` output into `<fieldset>` sections. Tuples render responsive
+  rows of up to four fields and the `collapse` class renders a `<details>`
+  section that opens when it contains errors.
+- `daisy_fields` form attribute that applies `{% daisy_field %}` options to a
+  field wherever it renders, with the same attribute rules.
+- `daisy_forms/formset_dynamic.html` (cards) and `daisy_forms/formset_table.html`
+  (table rows) formset templates, and the optional
+  `static/daisy_forms/js/formset.js` script that adds and removes rows with
+  accessible buttons, focus handling, undo for saved rows, `min_num`/`max_num`
+  limits, and live announcements. Without the script, the `DELETE` checkbox
+  still works.
+- Browser tests for the formset script run in CI.
+
+Regenerate the `daisy_forms_css` output: this release adds layout, card,
+button, table, and collapse classes.
+
+### Fixed
+
+- Explicitly declared untitled fieldsets now retain their description and extra
+  classes instead of rendering only their fields.
+- Table formsets now preserve hidden initial values and hidden fields even when
+  a row has no visible data columns.
+- Removing a saved formset row now suppresses native validation for its visible
+  controls while keeping hidden identity and `DELETE` values submitted.
+- Subclasses of stock input widgets such as `TextInput`, `EmailInput`, and
+  `NumberInput` that keep Django's template now get their daisyUI component and
+  error classes. A `NumberInput` subclass with `input_type = "range"` gets
+  `range` and `range-error`. Previously these subclasses rendered without
+  classes ([#37](https://github.com/difegam/django-daisy-forms/issues/37)).
+
+### Changed
+
+- Grouped choices (optgroups) in `RadioSelect` and `CheckboxSelectMultiple`
+  render each group as `<div role="group">` labelled by a `fieldset-legend`
+  heading instead of a bare `<div>`.
 
 ## [0.1.0] - 2026-10-08
 

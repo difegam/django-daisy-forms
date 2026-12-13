@@ -5,3 +5,81 @@
         display: none;
     }
 }
+
+/* Keep the existing blue accent, but darken it enough for links and active
+   navigation labels against the light palette. */
+[data-md-color-scheme="default"] {
+    --md-accent-fg-color: #1d4ed8;
+    --md-accent-fg-color--transparent: #1d4ed81a;
+    --md-typeset-a-color: #1d4ed8;
+}
+
+/* Keep documentation prose at a readable size instead of the theme's compact
+   0.75rem default. */
+.md-content__inner.md-typeset {
+    font-size: 1rem;
+}
+
+[data-md-color-scheme="slate"] .md-logo img {
+    content: url("../assets/logo-dark.svg");
+}
+
+/* Keep dense tables and callouts slightly smaller than body prose without
+   dropping below a comfortable reading size. */
+.md-typeset table:not([class]),
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset .footnote {
+    font-size: 0.9rem;
+}
+
+.md-typeset table:not([class]) code,
+.md-typeset .admonition code,
+.md-typeset details code,
+.md-typeset .footnote code {
+    font-size: inherit;
+}
+
+/* Avoid isolated short final lines in long docs prose. */
+.md-content__inner.md-typeset :is(p, li) {
+    text-wrap: pretty;
+}
+
+/* Header and navigation utilities need comfortable hit areas and readable
+   repository metadata. */
+.md-skip {
+    font-size: 0.8rem;
+}
+
+.md-source {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.7rem;
+}
+
+.md-source__facts,
+.md-source-file__fact {
+    font-size: 0.75rem;
+}
+
+.md-footer-meta.md-typeset .md-copyright {
+    font-size: 0.75rem;
+}
+
+.md-header .md-header__source {
+    flex: 0 0 15rem;
+    width: 15rem;
+    max-width: 15rem;
+}
+
+.md-header .md-header__source .md-source {
+    width: 100%;
+    max-width: none;
+}
+
+.md-nav__source {
+    padding: 0.5rem 0.8rem;
+}
+
+.md-tabs__item {
+    padding-block-end: 0.4rem;
+}

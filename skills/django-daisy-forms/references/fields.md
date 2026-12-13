@@ -30,7 +30,7 @@ with daisyUI classes yourself.
 | `label="Work email"` | Replaces the label text |
 | `label_class="font-semibold"` | Appends classes to the main label or the choice-group legend, not to option labels |
 | `template="daisy_forms/field_horizontal.html"` | Uses another field template. The horizontal one stacks on mobile and puts label and control side by side from `md` |
-| `choices="inline"` | Lays out stock `RadioSelect`/`CheckboxSelectMultiple` options in a wrapping row. `inline` is the only value |
+| `choices="inline"` | Lays out stock `RadioSelect`/`CheckboxSelectMultiple` options in a wrapping row. `inline` is the only value. Optgroups render as labelled `role="group"` blocks in either layout |
 | `prefix="$"` `suffix="USD"` | Joins escaped plain-text addons to a stock single-line input. Addons copy the input's size, color and error modifiers |
 | `class="..."` or `class+="..."` | Both append to the daisyUI classes |
 | any other `name="value"` | Becomes a widget attribute, for example `hx-post`, `placeholder`, `autocomplete` or `data-*` |
@@ -51,9 +51,42 @@ Rules, all enforced with `TemplateSyntaxError`:
 Classes passed here and to `label_class` come from project templates. Tailwind must
 scan those templates (see [tailwind.md](tailwind.md)).
 
+## Fieldsets and form-level options
+
+For sections, declare admin-style `fieldsets` and keep `{{ form }}`:
+
+```python
+fieldsets = (
+    (
+        "Account",
+        {"fields": ("email", ("first_name", "last_name")), "description": "..."},
+    ),
+    ("Preferences", {"fields": ("plan",), "classes": ("collapse",)}),
+)
+daisy_fields = {
+    "price": {"prefix": "$", "suffix": "USD"},
+    "plan": {"choices": "inline"},
+}
+```
+
+- A tuple is a row of 2–4 fields (`md:grid-cols-N`); row fields stay stacked under the
+  horizontal renderer. `"collapse"` makes a `<details>` section that opens on errors.
+- Unlisted visible fields render after the fieldsets; hidden fields render at the end.
+- `daisy_fields` takes the same options as `{% daisy_field %}` and applies everywhere the
+  field renders. Unknown names and banned attributes raise `ImproperlyConfigured`.
+
+## Dynamic formsets
+
+Use `daisy_forms/formset_dynamic.html` (cards) or `daisy_forms/formset_table.html`
+(table) through `{% include ... with formset=formset %}`, a formset `template_name`,
+or a renderer's `formset_template_name`. Load
+`{% static 'daisy_forms/js/formset.js' %}` once for Add/Remove; it initialises on
+page load and on `htmx:load`. Saved rows need `can_delete=True` to be removable.
+Never hand-write `TOTAL_FORMS` bookkeeping or clone rows with custom JavaScript.
+
 ## Composed layouts
 
-Group fields with plain HTML. The package has no layout DSL or FormHelper.
+When the markup needs full control, group fields with plain HTML. There is no FormHelper.
 
 ```django
 {% load daisy_forms %}

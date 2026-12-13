@@ -28,13 +28,13 @@ django-daisy-forms provides one template tag: `{% daisy_field %}`. This page doc
 {% daisy_field form.email label_class="font-semibold text-primary" %}
 ```
 
+Affects the primary label for ordinary fields, the standalone label for checkbox/toggle fields, and the legend for grouped choices, but not individual choice option labels.
+
 **wrapper_class** — Appends classes to the outer field group, leaving the widget's `class` available for control styling:
 
 ```django
 {% daisy_field form.email wrapper_class="md:col-span-2" %}
 ```
-
-Affects the primary label for ordinary fields, the standalone label for checkbox/toggle fields, and the legend for grouped choices, but not individual choice option labels.
 
 **template** — Overrides the field template:
 
@@ -82,8 +82,10 @@ template component forwards its remaining HTML attributes as a dictionary:
 {% daisy_field form.email widget_attrs=attrs %}
 ```
 
-Keys follow the same rules as named widget attributes. Values must be strings
-or booleans; `None` values are omitted. `class` is appended to the widget's
+Keys follow the same rules as named widget attributes. Values must be strings,
+numbers, or booleans; numbers render as strings, and `None` or `False` values
+are omitted. Alpine shorthands such as `@click` and `:class` are rejected; use
+`x-bind:class`, and keep event handlers out of the mapping. `class` is appended to the widget's
 existing classes, and Django renders/escapes the resulting widget attributes.
 Field options such as `label` and `wrapper_class` cannot be set through this
 mapping. Inline event handlers and package-managed attributes such as

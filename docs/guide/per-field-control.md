@@ -87,7 +87,7 @@ class PricingForm(forms.Form):
     }
 ```
 
-The keys are field names and the values take the same field options as the tag: `label`, `label_class`, `wrapper_class`, `template`, `choices`, `prefix`, `suffix`, `class`, and named widget attributes. `class` appends to the daisyUI control classes; `wrapper_class` appends to the outer field group. Widget attributes such as `hx-post` stay on the control. A `{% daisy_field %}` tag on the same field adds its options on top. `widget_attrs` is a per-render template-tag option for mapping-based component adapters such as Cotton; persistent attributes belong in the field's widget `attrs`.
+The keys are field names and the values take the same field options as the tag: `label`, `label_class`, `wrapper_class`, `template`, `choices`, `prefix`, `suffix`, `class`, and named widget attributes. `class` appends to the daisyUI control classes; `wrapper_class` appends to the outer field group. Widget attributes such as `hx-post` stay on the control. A `{% daisy_field %}` tag on the same field adds its options on top. `widget_attrs` is a template-tag option for mapping-based component adapters such as Cotton and raises `ImproperlyConfigured` in `daisy_fields`; declare persistent attributes as flat keys or in the field's widget `attrs`.
 
 The tag's rules apply. An unknown field name, a non-mapping value, an inline handler (`on*`, `hx-on*`, `x-on*`, `x-init`), or `aria-invalid`/`aria-describedby` raises `ImproperlyConfigured` when the field is first accessed.
 

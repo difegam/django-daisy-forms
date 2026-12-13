@@ -47,7 +47,7 @@ Use the component where its app-specific layout is useful:
 />
 ```
 
-The caller's `class`, `hx-*`, Alpine, `data-*`, and ordinary `aria-*` attributes reach the widget. The tag applies its attribute allowlist and Django's widget escaping. `aria-describedby` and `aria-invalid` remain renderer-managed, and inline event handler attributes are rejected. Mapping values must be strings or booleans; `None` and false boolean attributes are omitted by the widget renderer.
+The caller's `class`, `hx-*`, Alpine, `data-*`, and ordinary `aria-*` attributes reach the widget. The tag applies its attribute allowlist and Django's widget escaping. `aria-describedby` and `aria-invalid` remain renderer-managed, and inline event handler attributes are rejected. Mapping values must be strings, numbers, or booleans, so Cotton's dynamic `:maxlength="10"` works; numbers render as strings, and `None` and false boolean attributes are omitted by the widget renderer. Alpine shorthand names (`@click`, `:class`) are rejected; use the long form, such as `x-bind:class`. `x-on`/`@` handlers stay disallowed like other inline event handlers.
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/demo/widget-attrs-dark-mobile.png">

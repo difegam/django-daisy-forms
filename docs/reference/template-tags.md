@@ -84,7 +84,9 @@ template component forwards its remaining HTML attributes as a dictionary:
 
 Keys follow the same rules as named widget attributes. Values must be strings,
 numbers, or booleans; numbers render as strings, and `None` or `False` values
-are omitted. Alpine shorthands such as `@click` and `:class` are rejected; use
+are omitted. `required` and `disabled` can't be `False`, because Django sets
+them from the field after merging widget attributes. Names are lowercased, as
+the HTML parser does, so `Class` merges into `class`. Alpine shorthands such as `@click` and `:class` are rejected; use
 `x-bind:class`, and keep event handlers out of the mapping. `class` is appended to the widget's
 existing classes, and Django renders/escapes the resulting widget attributes.
 Field options such as `label` and `wrapper_class` cannot be set through this

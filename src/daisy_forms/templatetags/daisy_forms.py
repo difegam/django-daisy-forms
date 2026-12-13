@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -17,9 +16,11 @@ from django.template.base import FilterExpression, Parser, Token
 from django.utils.translation import gettext
 
 from ..boundfield import (
-    FIELD_OPTIONS,
+    TAG_OPTIONS,
     DaisyBoundField,
-    is_allowed_attribute,
+    InvalidAttributeError,
+    clean_attribute_name,
+    clean_widget_attrs,
     option_text,
 )
 from ..layout import Fieldset, resolve_fieldsets
@@ -29,37 +30,6 @@ register = template.Library()
 _ATTRIBUTE_RE = re.compile(
     r"^(?P<name>[A-Za-z_][A-Za-z0-9_:.-]*)(?P<op>\+=|=)(?P<value>.+)$"
 )
-
-
-def _widget_attr_options(value: object) -> list[tuple[str, str | bool]]:
-    """Validate a ``widget_attrs`` mapping and return it as field options.
-
-    ``None`` values are skipped and ``False`` omits the attribute, as Django's
-    widget attrs do. Numbers are rendered as strings; ``class`` merges with the
-    field's classes.
-    """
-
-    if not isinstance(value, Mapping):
-        raise TemplateSyntaxError("widget_attrs must resolve to a mapping.")
-    options: list[tuple[str, str | bool]] = []
-    for name, attr_value in value.items():
-        if not isinstance(name, str) or not is_allowed_attribute(name):
-            raise TemplateSyntaxError(f"Attribute is not allowed: {name}")
-        lowered = name.lower()
-        if lowered in FIELD_OPTIONS:
-            raise TemplateSyntaxError(f"widget_attrs cannot set field option: {name}")
-        if attr_value is None:
-            continue
-        option_name = "class" if lowered == "class" else name
-        if isinstance(attr_value, (str, bool)):
-            options.append((option_name, attr_value))
-        elif isinstance(attr_value, (int, float)):
-            options.append((option_name, str(attr_value)))
-        else:
-            raise TemplateSyntaxError(
-                f"widget_attrs values must be strings, numbers, or booleans: {name}"
-            )
-    return options
 
 
 @dataclass
@@ -85,7 +55,10 @@ class DaisyFieldNode(template.Node):
         for name, expression in self.attributes:
             value = expression.resolve(context)
             if name == "widget_attrs":
-                options.extend(_widget_attr_options(value))
+                try:
+                    options.extend(clean_widget_attrs(value))
+                except InvalidAttributeError as error:
+                    raise TemplateSyntaxError(str(error)) from error
             else:
                 options.append((name, option_text(value)))
         clone.apply_options(options)
@@ -103,10 +76,11 @@ def daisy_field(parser: Parser, token: Token) -> DaisyFieldNode:
         match = _ATTRIBUTE_RE.match(bit)
         if match is None:
             raise TemplateSyntaxError(f"Invalid daisy_field attribute: {bit}")
-        name = match.group("name")
         operator = match.group("op")
-        if not is_allowed_attribute(name):
-            raise TemplateSyntaxError(f"Attribute is not allowed: {name}")
+        try:
+            name = clean_attribute_name(match.group("name"), options=TAG_OPTIONS)
+        except InvalidAttributeError as error:
+            raise TemplateSyntaxError(str(error)) from error
         if operator == "+=" and name != "class":
             raise TemplateSyntaxError("Only class supports +=")
         attributes.append((name, parser.compile_filter(match.group("value"))))

@@ -40,7 +40,9 @@ with daisyUI classes yourself.
 `widget_attrs` keys use the same allowlist as named attributes, so Alpine
 `@click`/`:class` shorthands are rejected. Values must be strings, numbers, or
 booleans; numbers render as strings, `None` values are skipped, `class` appends to daisyUI
-classes, and Django escapes the rendered values. Field options and
+classes, and Django escapes the rendered values. `required: False` and
+`disabled: False` are rejected because Django re-adds them from the field.
+Names are lowercased in every path, so `Label` is the `label` option. Field options and
 renderer-managed accessibility attributes cannot be set through this mapping.
 
 Rules, all enforced with `TemplateSyntaxError`:

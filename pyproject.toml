@@ -48,7 +48,7 @@ dev = [
     { include-group = "type" },
 ]
 docs = ["zensical>=0.0.69"]
-browser = ["playwright==1.63.0"]
+browser = ["playwright==1.65.3"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.settings"
@@ -94,7 +94,7 @@ ignore_missing_imports = true
 django_settings_module = "tests.settings"
 
 [build-system]
-requires = ["uv_build>=0.12.18,<0.13.0"]
+requires = ["uv_build>=0.12.18,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]

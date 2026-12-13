@@ -17,6 +17,22 @@ def test_form_preview_layouts_addons_and_errors(preview_server: str) -> None:
 
             email_label = page.locator('label[for="id_email"]')
             email = page.locator("#id_email")
+            assert email.get_attribute("hx-post") == "/__preview__/validate-email/"
+            assert email.get_attribute("hx-trigger") == "blur changed"
+            assert email.get_attribute("data-component") == "field-adapter"
+            email_class = email.get_attribute("class")
+            assert email_class is not None and "input-sm" in email_class.split()
+            email_group = page.locator(".md\\:col-span-2")
+            assert email_group.count() == 1
+            company_box = page.locator('label[for="id_company"]').bounding_box()
+            role_box = page.locator('label[for="id_role"]').bounding_box()
+            assert company_box is not None and role_box is not None
+            assert company_box["y"] < role_box["y"]
+            assert not page.evaluate(
+                "document.documentElement.scrollWidth > "
+                "document.documentElement.clientWidth"
+            )
+
             label_box = email_label.bounding_box()
             input_box = email.bounding_box()
             assert label_box is not None and input_box is not None
@@ -69,6 +85,18 @@ def test_form_preview_layouts_addons_and_errors(preview_server: str) -> None:
                 == "row"
             )
             assert input_box["x"] > label_box["x"]
+            company_box = page.locator('label[for="id_company"]').bounding_box()
+            role_box = page.locator('label[for="id_role"]').bounding_box()
+            assert company_box is not None and role_box is not None
+            assert company_box["x"] < role_box["x"]
+            assert abs(company_box["y"] - role_box["y"]) < 2
+            email_group_box = email_group.bounding_box()
+            assert email_group_box is not None
+            assert email_group_box["width"] > company_box["width"] * 1.5
+            assert not page.evaluate(
+                "document.documentElement.scrollWidth > "
+                "document.documentElement.clientWidth"
+            )
 
             page.locator("form").evaluate("form => form.noValidate = true")
             page.get_by_role("button", name="Validate fields").click()

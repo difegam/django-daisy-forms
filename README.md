@@ -180,6 +180,15 @@ compiled.
   <img alt="The daisy_field tag renders an input with input-sm and hx attributes, then a field with onclick fails with TemplateSyntaxError: Attribute is not allowed: onclick" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/field.gif" width="880">
 </p>
 
+The Cotton integration keeps widget attributes separate from responsive wrapper
+layout. This preview shows the same field component at mobile and desktop widths:
+
+![Responsive Django field adapter example: HTMX and data attributes plus input-sm are rendered on the email input, while the field wrapper spans two columns on desktop](docs/assets/demo/widget-attrs-desktop.png)
+
+[View the mobile width capture](docs/assets/demo/widget-attrs-mobile.png).
+
+Regenerate these screenshots after changing the preview with `just demo-images`.
+
 ### Layouts and addons
 
 Fields stay stacked by default. Opt into a horizontal field, inline choices, or

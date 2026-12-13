@@ -49,6 +49,13 @@ Use the component where its app-specific layout is useful:
 
 The caller's `class`, `hx-*`, Alpine, `data-*`, and ordinary `aria-*` attributes reach the widget. The tag applies its attribute allowlist and Django's widget escaping. `aria-describedby` and `aria-invalid` remain renderer-managed, and inline event handler attributes are rejected. Mapping values must be strings or booleans; `None` and false boolean attributes are omitted by the widget renderer.
 
+<picture>
+  <source media="(max-width: 600px)" srcset="../assets/demo/widget-attrs-mobile.png">
+  <img alt="The field component forwards HTMX and data attributes to its input, with the wrapper spanning two columns at desktop widths" src="../assets/demo/widget-attrs-desktop.png" width="880">
+</picture>
+
+The screenshots come from the browser preview at 390px and 1280px. Regenerate them with `just demo-images` after editing the preview or component API.
+
 ## Attribute ownership
 
 | Attribute or value                            | Destination                        | Set it with                                                                    |

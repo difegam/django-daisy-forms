@@ -47,7 +47,11 @@ Use the component where its app-specific layout is useful:
 />
 ```
 
-The caller's `class`, `hx-*`, Alpine, `data-*`, and ordinary `aria-*` attributes reach the widget. The tag applies its attribute allowlist and Django's widget escaping. `aria-describedby` and `aria-invalid` remain renderer-managed, and inline event handler attributes are rejected. Mapping values must be strings, numbers, or booleans, so Cotton's dynamic `:maxlength="10"` works; numbers render as strings, and `None` and false boolean attributes are omitted by the widget renderer. Alpine shorthand names (`@click`, `:class`) are rejected; use the long form, such as `x-bind:class`. `x-on`/`@` handlers stay disallowed like other inline event handlers.
+The caller's `class`, `hx-*`, Alpine, `data-*`, and ordinary `aria-*` attributes reach the widget. The tag applies its attribute allowlist and Django's widget escaping. Names are compared and rendered lowercased, as the HTML parser does, so `Class` merges into `class` and `Label` counts as the `label` field option. `aria-describedby` and `aria-invalid` are reserved, and inline event handler attributes are rejected. Mapping values must be strings, numbers, or booleans, so Cotton's dynamic `:maxlength="10"` works; numbers render as strings, and `None` and `False` omit the attribute. `required` and `disabled` can't be `False`: Django sets them from `field.required`, `form.use_required_attribute`, and `field.disabled` after merging widget attributes, so change those instead. Alpine shorthand names (`@click`, `:class`) are rejected; use the long form, such as `x-bind:class`. `x-on`/`@` handlers stay disallowed like other inline event handlers.
+
+!!! warning "Forwarded attributes can run JavaScript"
+
+    Alpine evaluates expressions in `x-data`, `x-bind`, `x-model`, `x-effect`, `x-show`, and similar directives, and htmx evaluates `js:` values in `hx-vals` and filters in `hx-trigger`. The allowlist blocks inline handlers but does not inspect these values. Pass only template-author values through `widget_attrs`, never user input. See Alpine's [CSP build](https://alpinejs.dev/advanced/csp) and htmx's [security notes](https://htmx.org/docs/#security).
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/demo/widget-attrs-dark-mobile.png">
@@ -60,13 +64,15 @@ The screenshots cover 390px and 1280px in light and dark color schemes. Regenera
 
 ## Attribute ownership
 
-| Attribute or value                            | Destination                        | Set it with                                                                    |
-| --------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
-| `class`                                       | Widget                             | Cotton call-site attribute or Django widget `attrs`                            |
-| `wrapper_class`                               | Outer field group                  | Cotton component prop                                                          |
-| `hx-*`, `data-*`, Alpine and allowed `aria-*` | Widget                             | Cotton call-site attribute forwarded through `widget_attrs`, or widget `attrs` |
-| `field`, `hide_label`, slots                  | Component only                     | `<c-vars>` or Cotton slot markup                                               |
-| `aria-describedby`, `aria-invalid`            | Managed by Django and the renderer | Do not override                                                                |
+| Attribute or value                            | Destination              | Set it with                                                                    |
+| --------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
+| `class`                                       | Widget                   | Cotton call-site attribute or Django widget `attrs`                            |
+| `wrapper_class`                               | Outer field group        | Cotton component prop                                                          |
+| `hx-*`, `data-*`, Alpine and allowed `aria-*` | Widget                   | Cotton call-site attribute forwarded through `widget_attrs`, or widget `attrs` |
+| `field`, `hide_label`, slots                  | Component only           | `<c-vars>` or Cotton slot markup                                               |
+| `aria-describedby`, `aria-invalid`            | Reserved by this package | Help text and errors; the tag rejects overrides                                |
+
+Django sets `aria-invalid` for fields with errors and adds `aria-describedby` for help text and errors when the caller doesn't supply one ([`BoundField.build_widget_attrs`](https://docs.djangoproject.com/en/6.1/ref/forms/api/#django.forms.BoundField.build_widget_attrs)). Django would keep a caller's `aria-describedby`; this package rejects it so the field's help and error IDs stay linked.
 
 Keep `class` and `wrapper_class` distinct. Cotton's `class:merge` merges a component's own `class` default with the caller's `class`; use it only when the component contract assigns `class` to the wrapper. In the example above, `class` belongs to the widget, so wrapper layout uses `wrapper_class` instead.
 

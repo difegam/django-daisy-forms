@@ -70,7 +70,7 @@ For compatibility, keep package templates usable on Django 5.2. Native `{% parti
 
 ### P0: prove the adapter contract
 
-- Document one copyable Cotton adapter recipe that composes `{% daisy_field %}` and clearly separates `field`, wrapper props, and widget attributes. **Done:** the tag now accepts a validated `widget_attrs` mapping.
+- Document one copyable Cotton adapter recipe that composes `{% daisy_field %}` and clearly separates `field`, wrapper props, and widget attributes. The tag accepts a validated `widget_attrs` mapping for this.
 - Verify HTMX, ARIA, Alpine, `data-*`, class merge, boolean attributes, and escaping through one or more wrapper layers. Package coverage now checks mapping forwarding, boolean values, and rejection of unsafe/managed attrs; an end-to-end Cotton integration check against a consuming application is still needed.
 - Keep full-page and HTMX fragment examples on the same field rendering path; the host application selects fragments and statuses.
 - Keep package templates compatible with Django 5.2. Use `{% partial %}` only in host projects whose minimum Django version includes it.
@@ -78,7 +78,7 @@ For compatibility, keep package templates usable on Django 5.2. Native `{% parti
 
 ### P1: reduce maintenance and improve discovery
 
-- Add a short “Using with Django Cotton” guide and a minimal app-owned adapter example; link it from setup, HTMX, and template customization docs. **Done:** see [Django Cotton](../guide/cotton.md).
+- Add a short “Using with Django Cotton” guide and a minimal app-owned adapter example; link it from setup, HTMX, and template customization docs. See [Django Cotton](../guide/cotton.md).
 - Explain attribute destinations in a table: `class` → widget, `wrapper_class` → outer field group, other permitted HTML attributes → widget, semantic Cotton props → component only.
 - Keep `widget_attrs` narrowly scoped to widget HTML attributes; do not add a generic `attrs` argument that could be confused with Cotton's wrapper attrs or Django's widget attrs.
 - Add integration coverage in the consuming application or a tiny compatibility fixture, not a hard Cotton dependency in the package’s core test matrix.
@@ -101,5 +101,4 @@ After the consuming-app adapter lands, review at least 20 real field call sites 
 - Context7 resolved Cotton as `/wrabit/django-cotton` and its current documentation was consulted for component props, attributes, forwarding, slots, configuration, and HTMX. Official Cotton docs and GitHub release notes are linked inline; Django claims link to official Django docs.
 - Cotton’s package metadata declares version 2.10.0, Django `>=4.2,<7.0`, Python `>=3.8,<4`, MIT license, and Production/Stable classifier in the [`pyproject.toml`](https://github.com/wrabit/django-cotton/blob/main/pyproject.toml). GitHub’s release notes show 2.10.0 published 2026-12-07.
 - The GitHub star count is only a rough adoption proxy, not a measure of deployments or active users.
-- DeepWiki was attempted via the documented CLI but npm registry DNS resolution failed in this environment. No conclusion relies on DeepWiki; the report uses Cotton’s own docs/repository, Context7’s docs index, and official Django docs.
 - The adapter pattern is documented and the package's `widget_attrs` mapping has direct rendering and validation coverage. An end-to-end test against a consuming application's own Cotton component remains a consuming-project integration check; this package does not add Cotton as a runtime dependency.

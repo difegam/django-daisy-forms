@@ -55,6 +55,155 @@ def test_daisy_field_tag_adds_attributes_without_mutating_form() -> None:
 
 
 @override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_daisy_field_tag_applies_wrapper_class_only_to_field_group() -> None:
+    output = Template(
+        "{% load daisy_forms %}{% daisy_field form.email "
+        'wrapper_class="md:col-span-2" %}'
+    ).render(Context({"form": TagForm()}))
+
+    assert '<div class="fieldset md:col-span-2">' in output
+    assert 'class="input w-full"' in output
+
+
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_daisy_field_tag_forwards_widget_attribute_mappings() -> None:
+    form = TagForm()
+    original_attrs = dict(form.fields["email"].widget.attrs)
+    widget_attrs = {
+        "hx-post": "/validate/email/",
+        "data-enabled": True,
+        "data-disabled": False,
+        "data-note": '<script>alert("x")</script>',
+        "class": "input-sm",
+    }
+
+    output = Template(
+        "{% load daisy_forms %}{% daisy_field form.email widget_attrs=widget_attrs %}"
+    ).render(Context({"form": form, "widget_attrs": widget_attrs}))
+
+    assert 'hx-post="/validate/email/"' in output
+    assert "data-enabled" in output
+    assert "data-disabled" not in output
+    assert "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;" in output
+    assert "<script>" not in output
+    assert 'class="input input-sm w-full"' in output
+    assert form.fields["email"].widget.attrs == original_attrs
+
+
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_daisy_field_tag_renders_numeric_widget_attributes() -> None:
+    widget_attrs = {"maxlength": 10, "step": 0.5, "Class": "input-sm", "title": None}
+
+    output = Template(
+        "{% load daisy_forms %}{% daisy_field form.email widget_attrs=widget_attrs %}"
+    ).render(Context({"form": TagForm(), "widget_attrs": widget_attrs}))
+
+    assert 'maxlength="10"' in output
+    assert 'step="0.5"' in output
+    assert 'class="input input-sm w-full"' in output
+    assert "title=" not in output
+
+
+class WrapperBranchForm(forms.Form):
+    email = forms.EmailField()
+    agree = forms.BooleanField()
+    plan = forms.ChoiceField(
+        choices=[("basic", "Basic"), ("pro", "Pro")], widget=forms.RadioSelect
+    )
+
+
+_HORIZONTAL = "fieldset gap-2 md:flex md:flex-row md:items-start md:gap-6"
+
+
+@pytest.mark.parametrize(
+    ("field", "template", "opening"),
+    [
+        ("email", "field.html", '<div class="fieldset wrap-x">'),
+        ("agree", "field.html", '<div class="fieldset wrap-x">'),
+        ("plan", "field.html", '<fieldset class="fieldset wrap-x"'),
+        ("email", "field_horizontal.html", f'<div class="{_HORIZONTAL} wrap-x">'),
+        ("agree", "field_horizontal.html", f'<div class="{_HORIZONTAL} wrap-x">'),
+        ("plan", "field_horizontal.html", f'<fieldset class="{_HORIZONTAL} wrap-x"'),
+    ],
+    ids=[
+        "stacked-input",
+        "stacked-checkbox",
+        "stacked-fieldset",
+        "horizontal-input",
+        "horizontal-checkbox",
+        "horizontal-fieldset",
+    ],
+)
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_daisy_field_tag_applies_wrapper_class_to_every_layout_branch(
+    field: str, template: str, opening: str
+) -> None:
+    output = Template(
+        "{% load daisy_forms %}{% daisy_field field "
+        'template=template wrapper_class="wrap-x" %}'
+    ).render(
+        Context(
+            {
+                "field": WrapperBranchForm()[field],
+                "template": f"daisy_forms/{template}",
+            }
+        )
+    )
+
+    assert output.lstrip().startswith(opening)
+    assert output.count("wrap-x") == 1
+
+
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_daisy_field_tag_escapes_wrapper_class() -> None:
+    output = Template(
+        "{% load daisy_forms %}{% daisy_field form.email wrapper_class=wrapper %}"
+    ).render(Context({"form": TagForm(), "wrapper": '"><script>x</script>'}))
+
+    assert "<script>" not in output
+    assert "&quot;&gt;&lt;script&gt;" in output
+
+
+@pytest.mark.parametrize(
+    ("widget_attrs", "message"),
+    [
+        ({"onclick": "run()"}, "Attribute is not allowed"),
+        ({"data-bad attr": "value"}, "Attribute is not allowed"),
+        ({"aria-describedby": "custom-help"}, "Attribute is not allowed"),
+        ({"aria-invalid": "true"}, "Attribute is not allowed"),
+        ({"@click": "open = true"}, "Attribute is not allowed"),
+        ({"label": "Email"}, "cannot set field option: label"),
+        ({"Wrapper_Class": "md:col-span-2"}, "cannot set field option: Wrapper_Class"),
+        ({"class": True}, "class must be a string"),
+        ({"placeholder": ["a"]}, "values must be strings, numbers, or booleans"),
+        (None, "must resolve to a mapping"),
+    ],
+    ids=[
+        "inline-handler",
+        "invalid-name",
+        "managed-describedby",
+        "managed-invalid",
+        "alpine-shorthand",
+        "field-option",
+        "field-option-mixed-case",
+        "class-not-string",
+        "invalid-value",
+        "not-mapping",
+    ],
+)
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
+def test_daisy_field_tag_validates_widget_attribute_mappings(
+    widget_attrs: object, message: str
+) -> None:
+    output = Template(
+        "{% load daisy_forms %}{% daisy_field form.email widget_attrs=widget_attrs %}"
+    )
+
+    with pytest.raises(TemplateSyntaxError, match=message):
+        output.render(Context({"form": TagForm(), "widget_attrs": widget_attrs}))
+
+
+@override_settings(FORM_RENDERER="daisy_forms.renderers.DaisyFormRenderer")
 def test_daisy_field_tag_renders_horizontal_field_layout() -> None:
     output = Template(
         "{% load daisy_forms %}{% daisy_field form.email "

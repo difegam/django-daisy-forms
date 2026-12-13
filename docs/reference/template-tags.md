@@ -30,6 +30,12 @@ django-daisy-forms provides one template tag: `{% daisy_field %}`. This page doc
 
 Affects the primary label for ordinary fields, the standalone label for checkbox/toggle fields, and the legend for grouped choices, but not individual choice option labels.
 
+**wrapper_class** — Appends classes to the outer field group, leaving the widget's `class` available for control styling:
+
+```django
+{% daisy_field form.email wrapper_class="md:col-span-2" %}
+```
+
 **template** — Overrides the field template:
 
 ```django
@@ -69,6 +75,24 @@ error styles the whole group:
 {% daisy_field form.price prefix="$" suffix="USD" class+="input-sm" %}
 ```
 
+**widget_attrs** — Applies a mapping of widget attributes, useful when a
+template component forwards its remaining HTML attributes as a dictionary:
+
+```django
+{% daisy_field form.email widget_attrs=attrs %}
+```
+
+Keys follow the same rules as named widget attributes. Values must be strings,
+numbers, or booleans; numbers render as strings, and `None` or `False` values
+are omitted. `required` and `disabled` can't be `False`, because Django sets
+them from the field after merging widget attributes. Names are lowercased, as
+the HTML parser does, so `Class` merges into `class`. Alpine shorthands such as `@click` and `:class` are rejected; use
+`x-bind:class`, and keep event handlers out of the mapping. `class` is appended to the widget's
+existing classes, and Django renders/escapes the resulting widget attributes.
+Field options such as `label` and `wrapper_class` cannot be set through this
+mapping. Inline event handlers and package-managed attributes such as
+`aria-describedby` and `aria-invalid` remain disallowed.
+
 ## Attributes
 
 Any other keyword argument becomes a widget attribute:
@@ -78,6 +102,9 @@ Any other keyword argument becomes a widget attribute:
 {% daisy_field form.search placeholder="Search..." %}
 {% daisy_field form.quantity min="1" max="100" %}
 ```
+
+Use named attributes for simple cases and `widget_attrs` when the caller already
+has a mapping, such as a Cotton component's `attrs` dictionary.
 
 Both `class=` and `class+=` append to daisyUI classes:
 

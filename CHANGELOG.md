@@ -11,6 +11,11 @@ release.
 
 ### Added
 
+- `wrapper_class` for per-field outer layout classes and `widget_attrs` for
+  forwarding a validated HTML attribute mapping to a widget. This supports
+  optional Cotton adapters without making Cotton a runtime dependency.
+- A Django Cotton integration guide covering component props, widget and
+  wrapper attribute ownership, HTMX, template partials, and Tailwind scanning.
 - `just release-notes`, which drafts the version bump, CHANGELOG entry, and
   GitHub release notes from git history with `claude -p`.
 - `DaisyHorizontalFormRenderer`, which renders every field with
@@ -49,6 +54,15 @@ button, table, and collapse classes.
 
 ### Changed
 
+- `{% daisy_field %}` arguments, `widget_attrs` keys, and `daisy_fields` keys
+  share one name check. Names are lowercased before checking and rendering, so
+  `daisy_fields = {"email": {"Label": ...}}` sets the label rather than
+  rendering a `Label` attribute, and `widget_attrs` can't be passed as an
+  attribute. `widget_attrs` rejects `required: False` and `disabled: False`,
+  which Django overrides from the field.
+- Attribute names in `daisy_fields` now follow the same pattern as
+  `{% daisy_field %}` attributes, so keys such as `@click` and `:class` raise
+  `ImproperlyConfigured`. Use `x-bind:class`; inline handlers stay disallowed.
 - Grouped choices (optgroups) in `RadioSelect` and `CheckboxSelectMultiple`
   render each group as `<div role="group">` labelled by a `fieldset-legend`
   heading instead of a bare `<div>`.

@@ -28,6 +28,14 @@ Learn how django-daisy-forms works, from basic rendering to advanced customizati
 
     [:octicons-arrow-right-24: Per-field control](per-field-control.md)
 
+- :material-puzzle-outline:{ .lg .middle } **Django Cotton**
+
+    ______________________________________________________________________
+
+    Compose field rendering with optional, app-owned Django template components.
+
+    [:octicons-arrow-right-24: Django Cotton](cotton.md)
+
 - :material-view-grid-plus-outline:{ .lg .middle } **Layouts & addons**
 
     ______________________________________________________________________

@@ -93,3 +93,30 @@ The fragment keeps a stable id so outerHTML can replace it. Configure HTMX to sw
 ```
 
 Django renders help text, field errors, aria-invalid and aria-describedby normally. The browser swaps the HTML; no client-side validation code or middleware is needed. See the [HTMX 2 response-handling documentation](https://htmx.org/docs/#response-handling) for more on status handling.
+
+## Django 6+ template partials
+
+Django 6.0 and newer can define a reusable partial in the page template and render it directly for an HTMX response. Keep the fragment's id stable so `outerHTML` replaces the same form:
+
+```django
+{# contact/page.html #}
+{% extends "base.html" %}
+{% load daisy_forms %}
+{% block content %}
+  {% partialdef contact-form inline %}
+  <form id="contact-form" method="post" action="{% url 'contact' %}"
+        hx-post="{% url 'contact' %}" hx-target="#contact-form"
+        hx-swap="outerHTML">
+    {% csrf_token %}
+    {% daisy_field form.name %}
+    {% daisy_field form.email %}
+    {% daisy_field form.message %}
+    <button class="btn btn-primary" type="submit">Send message</button>
+  </form>
+  {% endpartialdef %}
+{% endblock %}
+```
+
+For an invalid HTMX POST, the view can render `contact/page.html#contact-form` with the bound form and status `422`. Normal requests render `contact/page.html`. This uses Django's built-in partial loader, so the package itself continues using `{% include %}` for compatibility with Django 5.2. See [Django template partials](https://docs.djangoproject.com/en/6.1/ref/templates/language/#template-partials).
+
+For an app-owned Cotton field wrapper that forwards `hx-*` attributes to the widget, see [Django Cotton](../guide/cotton.md).

@@ -149,6 +149,7 @@ Field templates receive a `field` variable that is a `DaisyBoundField` instance.
 
 - `field.label` — the label text
 - `field.label_class` — classes to append to the label (set by `{% daisy_field %}`)
+- `field.wrapper_class` — classes to append to the outer field group
 - `field.help_text` — help text
 - `field.errors` — error list
 - `field.auto_id` — the auto-generated ID

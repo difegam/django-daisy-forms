@@ -87,7 +87,7 @@ class PricingForm(forms.Form):
     }
 ```
 
-The keys are field names and the values take the same options as the tag: `label`, `label_class`, `template`, `choices`, `prefix`, `suffix`, `class`, and any widget attribute. `class` appends to the daisyUI classes. A `{% daisy_field %}` tag on the same field adds its options on top.
+The keys are field names and the values take the same field options as the tag: `label`, `label_class`, `wrapper_class`, `template`, `choices`, `prefix`, `suffix`, `class`, and named widget attributes. `class` appends to the daisyUI control classes; `wrapper_class` appends to the outer field group. Widget attributes such as `hx-post` stay on the control. A `{% daisy_field %}` tag on the same field adds its options on top. `widget_attrs` is a template-tag option for mapping-based component adapters such as Cotton and raises `ImproperlyConfigured` in `daisy_fields`; declare persistent attributes as flat keys or in the field's widget `attrs`.
 
 The tag's rules apply. An unknown field name, a non-mapping value, an inline handler (`on*`, `hx-on*`, `x-on*`, `x-init`), or `aria-invalid`/`aria-describedby` raises `ImproperlyConfigured` when the field is first accessed.
 
@@ -95,14 +95,15 @@ The tag's rules apply. An unknown field name, a non-mapping value, an inline han
 
 The following names are reserved and do not become widget attributes:
 
-| Option        | Purpose                                    |
-| ------------- | ------------------------------------------ |
-| `label`       | Overrides label text                       |
-| `label_class` | Appends classes to the label or legend     |
-| `template`    | Overrides the field template               |
-| `choices`     | Layout for radio/checkbox choices (inline) |
-| `prefix`      | Text addon before the input                |
-| `suffix`      | Text addon after the input                 |
+| Option          | Purpose                                    |
+| --------------- | ------------------------------------------ |
+| `label`         | Overrides label text                       |
+| `label_class`   | Appends classes to the label or legend     |
+| `wrapper_class` | Appends classes to the outer field group   |
+| `template`      | Overrides the field template               |
+| `choices`       | Layout for radio/checkbox choices (inline) |
+| `prefix`        | Text addon before the input                |
+| `suffix`        | Text addon after the input                 |
 
 To set the HTML `prefix` attribute (RDFa), use widget `attrs` instead:
 

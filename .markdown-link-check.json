@@ -1,4 +1,10 @@
 {
   "aliveStatusCodes": [200, 206, 429],
-  "retryOn429": false
+  "retryOn429": false,
+  "replacementPatterns": [
+    {
+      "pattern": "^https://raw\\.githubusercontent\\.com/difegam/django-daisy-forms/main/",
+      "replacement": "{{BASEURL}}/"
+    }
+  ]
 }

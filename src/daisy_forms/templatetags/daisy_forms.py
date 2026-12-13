@@ -15,7 +15,14 @@ from django.template import TemplateSyntaxError
 from django.template.base import FilterExpression, Parser, Token
 from django.utils.translation import gettext
 
-from ..boundfield import DaisyBoundField, is_allowed_attribute, option_text
+from ..boundfield import (
+    TAG_OPTIONS,
+    DaisyBoundField,
+    InvalidAttributeError,
+    clean_attribute_name,
+    clean_widget_attrs,
+    option_text,
+)
 from ..layout import Fieldset, resolve_fieldsets
 
 register = template.Library()
@@ -44,10 +51,17 @@ class DaisyFieldNode(template.Node):
             )
 
         clone = copy.copy(bound_field)
-        clone.apply_options(
-            (name, option_text(expression.resolve(context)))
-            for name, expression in self.attributes
-        )
+        options: list[tuple[str, str | bool]] = []
+        for name, expression in self.attributes:
+            value = expression.resolve(context)
+            if name == "widget_attrs":
+                try:
+                    options.extend(clean_widget_attrs(value))
+                except InvalidAttributeError as error:
+                    raise TemplateSyntaxError(str(error)) from error
+            else:
+                options.append((name, option_text(value)))
+        clone.apply_options(options)
         return clone.as_field_group()
 
 
@@ -62,10 +76,11 @@ def daisy_field(parser: Parser, token: Token) -> DaisyFieldNode:
         match = _ATTRIBUTE_RE.match(bit)
         if match is None:
             raise TemplateSyntaxError(f"Invalid daisy_field attribute: {bit}")
-        name = match.group("name")
         operator = match.group("op")
-        if not is_allowed_attribute(name):
-            raise TemplateSyntaxError(f"Attribute is not allowed: {name}")
+        try:
+            name = clean_attribute_name(match.group("name"), options=TAG_OPTIONS)
+        except InvalidAttributeError as error:
+            raise TemplateSyntaxError(str(error)) from error
         if operator == "+=" and name != "class":
             raise TemplateSyntaxError("Only class supports +=")
         attributes.append((name, parser.compile_filter(match.group("value"))))

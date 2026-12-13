@@ -22,6 +22,7 @@ nav = [
         { "Rendering Forms" = "guide/rendering.md" },
         { "Validation & Errors" = "guide/validation.md" },
         { "Per-Field Control" = "guide/per-field-control.md" },
+        { "Django Cotton" = "guide/cotton.md" },
         { "Layouts & Addons" = "guide/layouts-addons.md" },
         { "Formsets" = "guide/formsets.md" },
         { "Tailwind CSS Integration" = "guide/tailwind-css.md" },

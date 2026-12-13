@@ -184,10 +184,10 @@ The Cotton integration keeps widget attributes separate from responsive wrapper
 layout. This preview shows the same field component at mobile and desktop widths:
 
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/assets/demo/widget-attrs-dark-mobile.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo/widget-attrs-dark-desktop.png">
-  <source media="(max-width: 600px)" srcset="docs/assets/demo/widget-attrs-light-mobile.png">
-  <img alt="Responsive Django field adapter example: HTMX and data attributes plus input-sm are rendered on the email input, while the field wrapper spans two columns on desktop" src="docs/assets/demo/widget-attrs-light-desktop.png" width="880">
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/widget-attrs-dark-mobile.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/widget-attrs-dark-desktop.png">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/widget-attrs-light-mobile.png">
+  <img alt="Responsive Django field adapter example: HTMX and data attributes plus input-sm are rendered on the email input, while the field wrapper spans two columns on desktop" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/widget-attrs-light-desktop.png" width="880">
 </picture>
 
 Regenerate these screenshots after changing the preview with `just demo-images`.

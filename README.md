@@ -32,6 +32,7 @@
   <a href="#agent-skill">Agent skill</a> ·
   <a href="#features">Features</a> ·
   <a href="#layouts-and-addons">Layouts</a> ·
+  <a href="#formsets">Formsets</a> ·
   <a href="#support">Support</a> ·
   <a href="#development">Development</a>
 </p>
@@ -69,8 +70,8 @@ Then render `{{ form }}` as usual. `python manage.py check` reports
 `daisy_forms.W001` when `FORM_RENDERER` is not the daisy renderer.
 
 Read the [full documentation](https://difegam.github.io/django-daisy-forms/) for guides on rendering, validation,
-per-field control, layouts, Tailwind CSS, and themes, plus the API reference
-and troubleshooting.
+per-field control, layouts, formsets, Tailwind CSS, themes, and Django Cotton,
+plus the API reference and troubleshooting.
 
 ## Why django-daisy-forms
 
@@ -79,7 +80,7 @@ and troubleshooting.
   no layout DSL; sections come from an admin-style `fieldsets` attribute.
 - **Built on Django's APIs.** A class registry gives each widget its daisyUI
   component through a custom `BoundField`. Django's global widget templates are
-  never overridden, and custom widgets are left alone.
+  never overridden, and widgets with their own templates are left alone.
 - **The server has the final say.** Errors come from Django validation and use
   the same `aria-invalid` and `aria-describedby` ids Django already generates.
 - **One tag for per-field control.** `{% daisy_field %}` merges classes, passes
@@ -171,10 +172,13 @@ Every other name becomes a widget attribute except `label`, `label_class`,
 `wrapper_class`, `template`, `choices`, `prefix`, and `suffix`. Use
 `widget_attrs=attrs` when a template component already has a mapping of
 attributes to forward to the widget. Its keys and values are validated and
-rendered by Django; it cannot override managed accessibility attributes. Inline
-handlers (`on*`, `hx-on*`, `x-on*`, `x-init`) and the managed `aria-invalid` and
-`aria-describedby` attributes raise a `TemplateSyntaxError` when the template is
-compiled.
+rendered by Django; it cannot override managed accessibility attributes.
+Attribute names are lowercased before they are checked. Inline handlers
+(`on*`, `hx-on*`, `x-on*`, `x-init`), Alpine shorthands (`@click`, `:class`) and
+the managed `aria-invalid` and `aria-describedby` attributes raise a
+`TemplateSyntaxError`: when the template compiles for named arguments, and when
+the field renders for `widget_attrs`. The same names in a form's `daisy_fields`
+raise `ImproperlyConfigured`.
 
 <p align="center">
   <img alt="The daisy_field tag renders an input with input-sm and hx attributes, then a field with onclick fails with TemplateSyntaxError: Attribute is not allowed: onclick" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/field.gif" width="880">
@@ -194,8 +198,10 @@ Regenerate these screenshots after changing the preview with `just demo-images`.
 
 ### Layouts and addons
 
-Fields stay stacked by default. Opt into a horizontal field, inline choices, or
-text addons where they help the form:
+Fields stay stacked by default. Set
+`FORM_RENDERER = "daisy_forms.renderers.DaisyHorizontalFormRenderer"` (or a
+form's `default_renderer`) to put every label beside its control, or opt single
+fields into a horizontal layout, inline choices, or text addons:
 
 ```django
 {% load daisy_forms %}
@@ -207,6 +213,10 @@ text addons where they help the form:
 
 <p align="center">
   <img alt="Before and after: default stacked form fields compared with horizontal labels, inline choices, and price addons" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/images/forms-before-after.png" width="880">
+</p>
+
+<p align="center">
+  <img alt="Setting DaisyHorizontalFormRenderer re-renders the same signup form with labels beside their controls, inline plan choices, and a dollar-USD budget addon" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/layouts.gif" width="880">
 </p>
 
 - **Horizontal fields.** `field_horizontal.html` stacks the label and control on
@@ -240,7 +250,34 @@ class SignupForm(forms.Form):
 ```
 
 A tuple renders a responsive row, and `collapse` renders a `<details>` section
-that needs no JavaScript.
+that needs no JavaScript and opens when one of its fields has an error.
+
+<p align="center">
+  <img alt="A fieldsets declaration renders Account, Workspace, and a collapsed Advanced section, which opens on click" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/fieldsets.gif" width="880">
+</p>
+
+### Formsets
+
+`{{ formset }}` works as is. For rows that people add and remove, include one of
+the opt-in templates and load the dependency-free script:
+
+```django
+{% load static %}
+{% include "daisy_forms/formset_table.html" with formset=formset %}
+<script src="{% static 'daisy_forms/js/formset.js' %}" defer></script>
+```
+
+`formset_table.html` renders one table row per form; `formset_dynamic.html`
+renders each form in a card. **Add another** clones `empty_form`, **Remove**
+deletes unsaved rows and marks saved rows for deletion with **Undo remove**, and
+the buttons respect `min_num` and `max_num`. Without JavaScript the `DELETE`
+checkbox stays visible and the formset submits as usual. Formsets that htmx
+swaps in are initialised too. See the
+[formsets guide](https://difegam.github.io/django-daisy-forms/guide/formsets/).
+
+<p align="center">
+  <img alt="A table formset with formset.js: Add another appends a third row, and Remove on a saved row dims it and offers Undo remove" src="https://raw.githubusercontent.com/difegam/django-daisy-forms/main/docs/assets/demo/formsets.gif" width="880">
+</p>
 
 ### Composed forms
 

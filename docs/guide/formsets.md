@@ -2,6 +2,8 @@
 
 `{{ formset }}` renders the management form, non-form errors, and each form in turn. For formsets where people add and remove rows, the package ships two opt-in templates and a small script.
 
+![A table formset with formset.js: Add another appends a third row, and Remove on a saved row dims it and offers Undo remove](../assets/demo/formsets.gif)
+
 ## Templates
 
 | Template                           | Layout                                                                 |

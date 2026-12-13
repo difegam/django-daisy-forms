@@ -33,7 +33,7 @@ class ProfileForm(forms.Form):
 
 `{% daisy_field form.email template="daisy_forms/field.html" %}` still returns a single field to the stacked layout.
 
-![Horizontal layout](../images/forms-before-after.png)
+![Setting DaisyHorizontalFormRenderer re-renders the same signup form with labels beside their controls, inline plan choices, and a dollar-USD budget addon](../assets/demo/layouts.gif)
 
 ## Inline choices
 
@@ -133,6 +133,8 @@ To use icons or complex markup, override the field template.
 ## Fieldsets
 
 Declare a `fieldsets` attribute to group `{{ form }}` output into sections. The shape matches the Django admin's:
+
+![A fieldsets declaration renders Account, Workspace, and a collapsed Advanced section, which opens on click](../assets/demo/fieldsets.gif)
 
 ```python
 class SignupForm(forms.Form):

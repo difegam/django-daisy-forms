@@ -68,6 +68,16 @@ def test_form_preview_layouts_addons_and_errors(preview_server: str) -> None:
             assert price_class is not None
             assert "join-item" in price_class.split()
 
+            tier_legend_box = page.locator(
+                '[data-testid="horizontal-choices"] legend'
+            ).bounding_box()
+            tier_choices_box = page.locator("#id_tier").bounding_box()
+            assert tier_legend_box is not None and tier_choices_box is not None
+            assert (
+                tier_choices_box["y"]
+                >= tier_legend_box["y"] + tier_legend_box["height"]
+            )
+
             page.set_viewport_size({"width": 1280, "height": 900})
             label_box = email_label.bounding_box()
             input_box = email.bounding_box()
@@ -94,6 +104,13 @@ def test_form_preview_layouts_addons_and_errors(preview_server: str) -> None:
             email_group_box = email_group.bounding_box()
             assert email_group_box is not None
             assert email_group_box["width"] > company_box["width"] * 1.5
+            tier_legend = page.locator('[data-testid="horizontal-choices"] legend')
+            tier_choices = page.locator("#id_tier")
+            legend_box = tier_legend.bounding_box()
+            choices_box = tier_choices.bounding_box()
+            assert legend_box is not None and choices_box is not None
+            assert choices_box["x"] >= legend_box["x"] + legend_box["width"]
+            assert choices_box["y"] < legend_box["y"] + legend_box["height"]
             assert not page.evaluate(
                 "document.documentElement.scrollWidth > "
                 "document.documentElement.clientWidth"

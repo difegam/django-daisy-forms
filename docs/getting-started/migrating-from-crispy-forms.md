@@ -4,16 +4,16 @@ django-daisy-forms renders daisyUI 5 markup through Django's own form renderer. 
 
 The two packages have different models:
 
-| crispy-forms                                | django-daisy-forms                                    |
-| ------------------------------------------- | ----------------------------------------------------- |
-| `{{ form\|crispy }}` or `{% crispy form %}` | `{{ form }}`                                          |
-| `CRISPY_TEMPLATE_PACK` setting              | `FORM_RENDERER` setting                               |
-| `FormHelper` and `Layout` on the form       | `fieldsets` and `daisy_fields` attributes on the form |
-| `{{ field\|as_crispy_field }}`              | `{{ form.field }}` or `{% daisy_field form.field %}`  |
-| `Field("name", css_class="...")`            | `daisy_fields = {"name": {"class": "..."}}`           |
-| `Div`, `Row`, `Column`                      | A tuple of field names in `fieldsets`                 |
-| `PrependedText`, `AppendedText`             | `prefix=` and `suffix=`                               |
-| `InlineRadios`                              | `choices="inline"`                                    |
+| crispy-forms                                | django-daisy-forms                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `{{ form\|crispy }}` or `{% crispy form %}` | `{{ form }}`                                                        |
+| `CRISPY_TEMPLATE_PACK` setting              | `FORM_RENDERER` setting                                             |
+| `FormHelper` and `Layout` on the form       | `fieldsets` and `daisy_fields` attributes on the form               |
+| `{{ field\|as_crispy_field }}`              | `{{ form.field.as_field_group }}` or `{% daisy_field form.field %}` |
+| `Field("name", css_class="...")`            | `daisy_fields = {"name": {"class": "..."}}`                         |
+| `Div`, `Row`, `Column`                      | A tuple of field names in `fieldsets`                               |
+| `PrependedText`, `AppendedText`             | `prefix=` and `suffix=`                                             |
+| `InlineRadios`                              | `choices="inline"`                                                  |
 
 ## Step 1. Install and configure
 

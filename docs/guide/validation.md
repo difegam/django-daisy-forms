@@ -161,12 +161,28 @@ The `required` attribute on the input comes from Django's field definition.
 
 ## Field-level validation as you type
 
-To validate a single field on blur, post just that field and return its re-rendered group. Pass the htmx attributes through the tag:
+To validate a single field on blur, post just that field and return its re-rendered group. Declare the htmx attributes in the form's `daisy_fields` so the first render and the response both carry them:
 
-```django
-{% daisy_field form.email hx-post="/validate/email/" hx-trigger="blur" hx-target="closest .fieldset" hx-swap="outerHTML" %}
+```python
+class SignupForm(forms.Form):
+    email = forms.EmailField()
+
+    daisy_fields = {
+        "email": {
+            "hx-post": "/validate/email/",
+            "hx-trigger": "blur",
+            "hx-target": "closest .fieldset",
+            "hx-swap": "outerHTML",
+        },
+    }
 ```
 
-The `/validate/email/` view builds the form with the posted data, accesses `form["email"]`, and returns `{{ form.email.as_field_group }}`. The attributes are ordinary widget attributes, so the tag accepts them. Inline handlers such as `hx-on:click` are rejected (see [Per-field control](per-field-control.md#disallowed-attributes)).
+The `/validate/email/` view builds the form with the posted data, accesses `form["email"]`, and returns `{{ form.email.as_field_group }}`. The response replaces the whole field group, so the new input needs the same attributes to keep validating on later blurs.
+
+!!! warning "Tag attributes don't survive a swap"
+
+    `{% daisy_field form.email hx-post="..." %}` applies its attributes to a copy of the field for that one render. A view that renders `form.email.as_field_group` returns the input without them. Use `daisy_fields` when the response replaces the field.
+
+The attributes are ordinary widget attributes, so `daisy_fields` accepts them. Inline handlers such as `hx-on:click` are rejected (see [Per-field control](per-field-control.md#disallowed-attributes)).
 
 Next: [Per-field control](per-field-control.md).

@@ -35,7 +35,7 @@ FORM_RENDERER = "daisy_forms.renderers.DaisyFormRenderer"  # (2)!
 ```
 
 1. Django's `TemplatesSetting` renderer needs `django.forms` to find the package templates. This is a Django requirement.
-1. [`FORM_RENDERER`](https://docs.djangoproject.com/en/stable/ref/settings/#form-renderer) selects the renderer for every form and formset.
+2. [`FORM_RENDERER`](https://docs.djangoproject.com/en/stable/ref/settings/#form-renderer) selects the renderer for every form and formset.
 
 Check the setup. The package registers its checks under Django's `templates` tag:
 
@@ -167,7 +167,7 @@ class ContactForm(forms.Form):
 ```
 
 1. A tuple inside `fields` renders a responsive row. `collapse` renders a `<details>` section that needs no JavaScript.
-1. Options match the `{% daisy_field %}` tag. `choices="inline"` lays radio options out in a wrapping row.
+2. Options match the `{% daisy_field %}` tag. `choices="inline"` lays radio options out in a wrapping row.
 
 The template does not change. `{{ form }}` now renders an "Account" `<fieldset>`, then a collapsible "Preferences" section with the plan options in a row.
 

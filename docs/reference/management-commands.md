@@ -14,11 +14,11 @@ This creates a file with an inline source listing all package classes.
 
 Options:
 
-| Option                | Effect                                                                                                                                  |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `--output PATH`       | Output file. Defaults to `daisy-forms.css` in the current directory. Missing parent directories are created.                            |
+| Option                | Effect                                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--output PATH`       | Output file. Defaults to `daisy-forms.css` in the current directory. Missing parent directories are created.                                                      |
 | `--check`             | Compare the file with what would be generated. Writes nothing. A missing or different file raises `CommandError: <path> is out of date.` and exits with status 1. |
-| `--print-source-path` | Print `@source "<path to the package templates>";` and exit. Writes no file. For local development only.                               |
+| `--print-source-path` | Print `@source "<path to the package templates>";` and exit. Writes no file. For local development only.                                                          |
 
 The command takes `all_classes()` from `daisy_forms.classes`, sorts the names, and writes one `@source inline()` directive under a version comment. Run it after installation, after every upgrade, and in CI with `--check`.
 

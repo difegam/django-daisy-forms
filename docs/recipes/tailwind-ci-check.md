@@ -61,7 +61,9 @@ git add static/src/daisy-forms.css
 ## Edge cases
 
 - The check compares the whole file, including the version header, so upgrading the package changes it even when no classes changed.
+
 - Run the check in an environment where your settings import cleanly. In a test project you can pass `--settings` and `--skip-checks`.
+
 - The check proves the source file is current. It does not prove Tailwind compiled the classes. Search your built CSS for a probe class that the package emits and your own templates do not, such as `input-error`:
 
     ```bash

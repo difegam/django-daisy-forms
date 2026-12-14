@@ -140,15 +140,15 @@ TemplateSyntaxError: Attribute is not allowed: onclick
 
 ## Errors
 
-| Cause                                          | Exception and message                                                                    | Raised     |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------- |
-| Inline handler or managed `aria-*` attribute   | `TemplateSyntaxError: Attribute is not allowed: onclick`                                 | Compile    |
-| `+=` on a name other than `class`              | `TemplateSyntaxError: Only class supports +=`                                            | Compile    |
-| Argument that is not `name=value`              | `TemplateSyntaxError: Invalid daisy_field attribute: foo`                                | Compile    |
-| No field argument                              | `TemplateSyntaxError: daisy_field requires a bound field`                                | Compile    |
-| Misspelled field or form missing from context  | `ValueError: {% daisy_field %} expected a bound field, got ''.`                          | Render     |
-| Field opted out, or renderer not set           | `TemplateSyntaxError: {% daisy_field %} cannot be used on a field that opts out of DaisyBoundField ...` | Render |
-| `widget_attrs` is not a mapping                | `TemplateSyntaxError: widget_attrs must resolve to a mapping.`                           | Render     |
+| Cause                                         | Exception and message                                                                                   | Raised  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
+| Inline handler or managed `aria-*` attribute  | `TemplateSyntaxError: Attribute is not allowed: onclick`                                                | Compile |
+| `+=` on a name other than `class`             | `TemplateSyntaxError: Only class supports +=`                                                           | Compile |
+| Argument that is not `name=value`             | `TemplateSyntaxError: Invalid daisy_field attribute: foo`                                               | Compile |
+| No field argument                             | `TemplateSyntaxError: daisy_field requires a bound field`                                               | Compile |
+| Misspelled field or form missing from context | `ValueError: {% daisy_field %} expected a bound field, got ''.`                                         | Render  |
+| Field opted out, or renderer not set          | `TemplateSyntaxError: {% daisy_field %} cannot be used on a field that opts out of DaisyBoundField ...` | Render  |
+| `widget_attrs` is not a mapping               | `TemplateSyntaxError: widget_attrs must resolve to a mapping.`                                          | Render  |
 
 The same attribute rules apply inside a `daisy_fields` mapping, where violations raise `ImproperlyConfigured` instead. See [Troubleshooting](troubleshooting.md) for fixes.
 

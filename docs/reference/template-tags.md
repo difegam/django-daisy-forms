@@ -151,22 +151,22 @@ TemplateSyntaxError: Attribute is not allowed: onclick
 
 Errors fall in two groups. Argument errors surface when the template compiles:
 
-| Usage                                         | Error                                                          |
-| --------------------------------------------- | -------------------------------------------------------------- |
-| `{% daisy_field %}`                           | `TemplateSyntaxError: daisy_field requires a bound field`      |
-| `foo` (no `=`)                                | `TemplateSyntaxError: Invalid daisy_field attribute: foo`      |
-| `onclick="..."`, `aria-invalid="..."`         | `TemplateSyntaxError: Attribute is not allowed: onclick`       |
-| `label+="x"` (any name except `class`)        | `TemplateSyntaxError: Only class supports +=`                  |
+| Usage                                  | Error                                                     |
+| -------------------------------------- | --------------------------------------------------------- |
+| `{% daisy_field %}`                    | `TemplateSyntaxError: daisy_field requires a bound field` |
+| `foo` (no `=`)                         | `TemplateSyntaxError: Invalid daisy_field attribute: foo` |
+| `onclick="..."`, `aria-invalid="..."`  | `TemplateSyntaxError: Attribute is not allowed: onclick`  |
+| `label+="x"` (any name except `class`) | `TemplateSyntaxError: Only class supports +=`             |
 
 Value errors surface when the field renders:
 
-| Usage                                                                                        | Error                                                                               |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `form.nonexistent`                                                                           | `ValueError: {% daisy_field %} expected a bound field, got ''.`                     |
-| A field with a plain `BoundField` (opted out, or renderer not set)                           | `TemplateSyntaxError: {% daisy_field %} cannot be used on a field that opts out of DaisyBoundField ...` |
-| `choices="grid"`                                                                             | `TemplateSyntaxError: choices must be set to 'inline'.`                             |
-| `choices="inline"` on a non-choice widget                                                    | `TemplateSyntaxError: choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.` |
-| `prefix` or `suffix` on a hidden, checkbox, radio, textarea, file, or custom-template widget | `TemplateSyntaxError: prefix and suffix require a stock widget rendered with daisyUI's input component.` |
+| Usage                                                                                        | Error                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `form.nonexistent`                                                                           | `ValueError: {% daisy_field %} expected a bound field, got ''.`                                                                                                  |
+| A field with a plain `BoundField` (opted out, or renderer not set)                           | `TemplateSyntaxError: {% daisy_field %} cannot be used on a field that opts out of DaisyBoundField ...`                                                          |
+| `choices="grid"`                                                                             | `TemplateSyntaxError: choices must be set to 'inline'.`                                                                                                          |
+| `choices="inline"` on a non-choice widget                                                    | `TemplateSyntaxError: choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.`                                                           |
+| `prefix` or `suffix` on a hidden, checkbox, radio, textarea, file, or custom-template widget | `TemplateSyntaxError: prefix and suffix require a stock widget rendered with daisyUI's input component.`                                                         |
 | `widget_attrs=` with a non-mapping or an unsupported value                                   | `TemplateSyntaxError: widget_attrs must resolve to a mapping.` and the other messages in [Troubleshooting](../guide/troubleshooting.md#widget_attrs-is-rejected) |
 
 ## How it works

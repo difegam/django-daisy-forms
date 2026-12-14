@@ -4,16 +4,16 @@ django-daisy-forms renders daisyUI 5 markup through Django's own form renderer. 
 
 The two packages have different models:
 
-| crispy-forms                                   | django-daisy-forms                                       |
-| ---------------------------------------------- | -------------------------------------------------------- |
-| `{{ form\|crispy }}` or `{% crispy form %}`    | `{{ form }}`                                             |
-| `CRISPY_TEMPLATE_PACK` setting                 | `FORM_RENDERER` setting                                  |
-| `FormHelper` and `Layout` on the form          | `fieldsets` and `daisy_fields` attributes on the form    |
-| `{{ field\|as_crispy_field }}`                 | `{{ form.field }}` or `{% daisy_field form.field %}`     |
-| `Field("name", css_class="...")`               | `daisy_fields = {"name": {"class": "..."}}`              |
-| `Div`, `Row`, `Column`                         | A tuple of field names in `fieldsets`                    |
-| `PrependedText`, `AppendedText`                | `prefix=` and `suffix=`                                  |
-| `InlineRadios`                                 | `choices="inline"`                                       |
+| crispy-forms                                | django-daisy-forms                                    |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `{{ form\|crispy }}` or `{% crispy form %}` | `{{ form }}`                                          |
+| `CRISPY_TEMPLATE_PACK` setting              | `FORM_RENDERER` setting                               |
+| `FormHelper` and `Layout` on the form       | `fieldsets` and `daisy_fields` attributes on the form |
+| `{{ field\|as_crispy_field }}`              | `{{ form.field }}` or `{% daisy_field form.field %}`  |
+| `Field("name", css_class="...")`            | `daisy_fields = {"name": {"class": "..."}}`           |
+| `Div`, `Row`, `Column`                      | A tuple of field names in `fieldsets`                 |
+| `PrependedText`, `AppendedText`             | `prefix=` and `suffix=`                               |
+| `InlineRadios`                              | `choices="inline"`                                    |
 
 ## Step 1. Install and configure
 
@@ -152,9 +152,13 @@ Horizontal forms use `DaisyHorizontalFormRenderer` in place of crispy's `helper.
 When no template uses crispy any more:
 
 1. Delete `{% load crispy_forms_tags %}` and `{% load crispy_forms_filters %}` lines.
+
 2. Remove `FormHelper` imports and `self.helper` assignments from forms.
+
 3. Remove `"crispy_forms"` and the template pack app, such as `"crispy_tailwind"`, from `INSTALLED_APPS`.
+
 4. Delete `CRISPY_ALLOWED_TEMPLATE_PACKS` and `CRISPY_TEMPLATE_PACK` from settings.
+
 5. Uninstall the packages:
 
     === "uv"

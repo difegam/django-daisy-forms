@@ -2,10 +2,10 @@
 
 Two system checks catch the two setup mistakes that leave forms unstyled. They run with `manage.py check` and at server start.
 
-| ID                  | Level   | Meaning                                                                       |
-| ------------------- | ------- | ----------------------------------------------------------------------------- |
-| `daisy_forms.E001`  | Error   | `django.forms` is missing from `INSTALLED_APPS`.                              |
-| `daisy_forms.W001`  | Warning | `FORM_RENDERER` is not `DaisyFormRenderer` or a subclass, or cannot be imported. |
+| ID                 | Level   | Meaning                                                                          |
+| ------------------ | ------- | -------------------------------------------------------------------------------- |
+| `daisy_forms.E001` | Error   | `django.forms` is missing from `INSTALLED_APPS`.                                 |
+| `daisy_forms.W001` | Warning | `FORM_RENDERER` is not `DaisyFormRenderer` or a subclass, or cannot be imported. |
 
 ## Run the checks
 

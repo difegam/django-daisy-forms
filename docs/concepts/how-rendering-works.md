@@ -45,14 +45,14 @@ flowchart TD
 
 The bound field holds the per-field choices. It never modifies the widget instance on your form. It works on a copy for each render.
 
-| Decision                       | Source                                                                                                       |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| daisyUI component class        | Widget class lookup in `WIDGET_CLASSES`, then the effective `type` (for example `range`)                     |
-| Error state                    | `input-error` and the other `-error` variants when `field.errors` is not empty                               |
-| Width                          | `w-full` on sized components, dropped for text inputs with addons                                            |
-| Field options                  | `label`, `label_class`, `wrapper_class`, `template`, `choices`, `prefix`, `suffix`                           |
-| Extra attributes               | `class`, `hx-*`, `data-*` and similar                                                                        |
-| Widget template                | Stock radio, checkbox group and file input templates are swapped for `daisy_forms/widgets/*`                 |
+| Decision                | Source                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| daisyUI component class | Widget class lookup in `WIDGET_CLASSES`, then the effective `type` (for example `range`)     |
+| Error state             | `input-error` and the other `-error` variants when `field.errors` is not empty               |
+| Width                   | `w-full` on sized components, dropped for text inputs with addons                            |
+| Field options           | `label`, `label_class`, `wrapper_class`, `template`, `choices`, `prefix`, `suffix`           |
+| Extra attributes        | `class`, `hx-*`, `data-*` and similar                                                        |
+| Widget template         | Stock radio, checkbox group and file input templates are swapped for `daisy_forms/widgets/*` |
 
 Field options and extra attributes come from two places. A form's `daisy_fields` mapping applies them when the bound field is created. The `{% daisy_field %}` tag copies the bound field, applies its arguments on top, and calls `as_field_group()` on the copy. See [Per-field control](../guide/per-field-control.md).
 

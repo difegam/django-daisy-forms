@@ -39,6 +39,7 @@ The `daisy_forms` checks carry Django's `templates` tag. `--tag daisy_forms` is 
     A count of zero means the generated file is not part of the build.
 
 4. Confirm Tailwind 4.1 or later and daisyUI 5.0.36 or later.
+
 5. After a package upgrade, regenerate. `daisy_forms_css --check` in CI catches stale files. See [Tailwind CSS integration](tailwind-css.md).
 
 ## Fields render as plain Django markup
@@ -85,16 +86,16 @@ The `daisy_forms` checks carry Django's `templates` tag. `--tag daisy_forms` is 
 
 Errors raised at compile time appear when the template loads. Render-time errors appear when the field renders.
 
-| Message                                                                             | When    | Cause and fix                                                                                          |
-| ----------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| Message                                                                             | When    | Cause and fix                                                                                                                                    |
+| ----------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Attribute is not allowed: onclick`                                                 | Compile | Inline handlers (`on*`, `hx-on*`, `x-on*`, `x-init`) and `aria-invalid`/`aria-describedby` are rejected. Use `hx-*` attributes or a script file. |
-| `Only class supports +=`                                                            | Compile | `+=` works only with `class`. Use `=` for other attributes.                                            |
-| `Invalid daisy_field attribute: foo`                                                | Compile | Every argument after the field must be `name=value`. Alpine shorthands such as `@click` fail here too; use `x-bind:class`. |
-| `daisy_field requires a bound field`                                                | Compile | The tag has no field argument.                                                                         |
-| `{% daisy_field %} expected a bound field, got ''.`                                 | Render  | The field name is misspelled or the form is missing from the template context.                         |
-| `choices must be set to 'inline'.`                                                  | Render  | `choices` accepts only `"inline"`.                                                                     |
-| `choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.`   | Render  | Inline choices work only with those widgets and their stock templates.                                 |
-| `prefix and suffix require a stock widget rendered with daisyUI's input component.` | Render  | Addons work only with stock single-line inputs. Not textarea, select, checkbox, radio, file, hidden, or custom templates. |
+| `Only class supports +=`                                                            | Compile | `+=` works only with `class`. Use `=` for other attributes.                                                                                      |
+| `Invalid daisy_field attribute: foo`                                                | Compile | Every argument after the field must be `name=value`. Alpine shorthands such as `@click` fail here too; use `x-bind:class`.                       |
+| `daisy_field requires a bound field`                                                | Compile | The tag has no field argument.                                                                                                                   |
+| `{% daisy_field %} expected a bound field, got ''.`                                 | Render  | The field name is misspelled or the form is missing from the template context.                                                                   |
+| `choices must be set to 'inline'.`                                                  | Render  | `choices` accepts only `"inline"`.                                                                                                               |
+| `choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.`   | Render  | Inline choices work only with those widgets and their stock templates.                                                                           |
+| `prefix and suffix require a stock widget rendered with daisyUI's input component.` | Render  | Addons work only with stock single-line inputs. Not textarea, select, checkbox, radio, file, hidden, or custom templates.                        |
 
 See the [template tag reference](../reference/template-tags.md) for the full API.
 
@@ -102,14 +103,14 @@ See the [template tag reference](../reference/template-tags.md) for the full API
 
 `widget_attrs` takes a mapping, usually a Cotton component's `attrs`. Each key follows the rules for named attributes. Errors are `TemplateSyntaxError` at render time:
 
-| Message                                                                            | Cause and fix                                                                                 |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `widget_attrs must resolve to a mapping.`                                          | The variable is missing or not a dict. Check the name passed to the tag.                      |
-| `Attribute is not allowed: <name>`                                                 | The mapping contains an inline handler, a managed `aria-*` attribute, or an invalid name.     |
-| `cannot set field option: label`                                                   | Field options such as `label`, `wrapper_class`, and `template` cannot travel in the mapping. Pass them as tag arguments or Cotton props. |
-| `required=False has no effect because Django sets it from the field; ...`          | Django re-adds `required` and `disabled` from the field. Change `field.required` or `field.disabled`. |
-| `class must be a string.`                                                          | Pass `class` as text.                                                                         |
-| `widget_attrs values must be strings, numbers, or booleans: <name>`                | Lists, dicts, and objects are rejected. `None` values are skipped instead.                    |
+| Message                                                                   | Cause and fix                                                                                                                            |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `widget_attrs must resolve to a mapping.`                                 | The variable is missing or not a dict. Check the name passed to the tag.                                                                 |
+| `Attribute is not allowed: <name>`                                        | The mapping contains an inline handler, a managed `aria-*` attribute, or an invalid name.                                                |
+| `cannot set field option: label`                                          | Field options such as `label`, `wrapper_class`, and `template` cannot travel in the mapping. Pass them as tag arguments or Cotton props. |
+| `required=False has no effect because Django sets it from the field; ...` | Django re-adds `required` and `disabled` from the field. Change `field.required` or `field.disabled`.                                    |
+| `class must be a string.`                                                 | Pass `class` as text.                                                                                                                    |
+| `widget_attrs values must be strings, numbers, or booleans: <name>`       | Lists, dicts, and objects are rejected. `None` values are skipped instead.                                                               |
 
 `widget_attrs` is not allowed in a form's `daisy_fields`. There it raises `ImproperlyConfigured: Form.daisy_fields['email']: widget_attrs is only supported as a {% daisy_field %} argument; declare attributes as flat keys.` See [Django Cotton](cotton.md).
 
@@ -117,17 +118,17 @@ See the [template tag reference](../reference/template-tags.md) for the full API
 
 These raise when a bound field is first accessed (for example by `{{ form }}`, `form["email"]`, or iterating the form), with the form class name in the message.
 
-| Message                                                                        | Fix                                                              |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `Form.daisy_fields must be a mapping.`                                         | Use `{field_name: {option: value}}`.                             |
-| `Form.daisy_fields names unknown fields: nope.`                                | Match the keys to field names on the form.                       |
-| `Form.daisy_fields['email'] must be a mapping.`                                | Each value must be a dict of options.                            |
-| `Form.daisy_fields['email']: Attribute is not allowed: onclick`                | Same attribute rules as the tag.                                 |
-| `Form.fieldsets entries must be (title, options) pairs.`                       | Write `("Title", {"fields": (...)})`.                            |
-| `Form.fieldsets options must be a mapping with 'fields'.`                      | Add the `"fields"` key.                                          |
-| `Form.fieldsets names an unknown field: 'nope'.`                               | Fix the field name.                                              |
-| `Form.fieldsets lists 'email' more than once.`                                 | List each field in one place only.                               |
-| `Form.fieldsets rows hold at most 4 fields.`                                   | Split the tuple into rows of four or fewer.                      |
+| Message                                                         | Fix                                         |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| `Form.daisy_fields must be a mapping.`                          | Use `{field_name: {option: value}}`.        |
+| `Form.daisy_fields names unknown fields: nope.`                 | Match the keys to field names on the form.  |
+| `Form.daisy_fields['email'] must be a mapping.`                 | Each value must be a dict of options.       |
+| `Form.daisy_fields['email']: Attribute is not allowed: onclick` | Same attribute rules as the tag.            |
+| `Form.fieldsets entries must be (title, options) pairs.`        | Write `("Title", {"fields": (...)})`.       |
+| `Form.fieldsets options must be a mapping with 'fields'.`       | Add the `"fields"` key.                     |
+| `Form.fieldsets names an unknown field: 'nope'.`                | Fix the field name.                         |
+| `Form.fieldsets lists 'email' more than once.`                  | List each field in one place only.          |
+| `Form.fieldsets rows hold at most 4 fields.`                    | Split the tuple into rows of four or fewer. |
 
 See [Per-field control](per-field-control.md#declaring-options-on-the-form) and [Layouts & addons](layouts-addons.md#fieldsets).
 
@@ -147,6 +148,7 @@ See [Per-field control](per-field-control.md#declaring-options-on-the-form) and 
     ```
 
 2. Keep `django.contrib.staticfiles` in `INSTALLED_APPS` so the file is found, and run `collectstatic` in production.
+
 3. After inserting markup by other means than htmx, call `window.daisyForms.initFormsets(element)`.
 
 Without the script the formset still submits like `{{ formset }}`, with a visible `DELETE` checkbox.

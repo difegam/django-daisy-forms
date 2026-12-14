@@ -24,15 +24,20 @@ GRID_CLASSES: Final[Mapping[int, str]] = {
 
 @dataclass(frozen=True)
 class Row:
+    """A single row of one to four fields rendered side by side."""
+
     fields: Sequence[BoundField]
 
     @property
     def grid_class(self) -> str | None:
+        """Return the grid classes for this row, or ``None`` for a single field."""
         return GRID_CLASSES.get(len(self.fields))
 
 
 @dataclass(frozen=True)
 class Fieldset:
+    """A titled group of rows, optionally collapsible, built from ``fieldsets``."""
+
     title: str | None
     rows: Sequence[Row]
     description: str | None = None
@@ -41,14 +46,17 @@ class Fieldset:
 
     @property
     def collapsible(self) -> bool:
+        """Return whether the fieldset renders as a daisyUI collapse."""
         return "collapse" in self.classes
 
     @property
     def extra_class(self) -> str:
+        """Return the fieldset classes other than ``collapse``."""
         return " ".join(name for name in self.classes if name != "collapse")
 
     @property
     def has_errors(self) -> bool:
+        """Return whether any field in the fieldset has errors."""
         return any(bound.errors for row in self.rows for bound in row.fields)
 
 

@@ -12,6 +12,7 @@ from django.utils.module_loading import import_string
 def check_daisy_forms_configuration(
     app_configs: Sequence[AppConfig] | None = None, **kwargs: object
 ) -> list[checks.CheckMessage]:
+    """Report a missing ``django.forms`` app (E001) or a foreign renderer (W001)."""
     messages: list[checks.CheckMessage] = []
     if "django.forms" not in settings.INSTALLED_APPS:
         messages.append(

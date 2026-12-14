@@ -10,6 +10,7 @@ from daisy_forms.classes import all_classes
 
 
 def generated_css() -> str:
+    """Return the Tailwind ``@source inline(...)`` file contents."""
     try:
         package_version = version("django-daisy-forms")
     except PackageNotFoundError:

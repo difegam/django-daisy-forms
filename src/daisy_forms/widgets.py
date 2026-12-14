@@ -25,15 +25,21 @@ class _NativeFormatInput(DateTimeBaseInput):
 
 
 class NativeDateInput(_NativeFormatInput, DateInput):
+    """A date field rendered as ``<input type="date">``."""
+
     input_type = "date"
     default_format = "%Y-%m-%d"
 
 
 class NativeTimeInput(_NativeFormatInput, TimeInput):
+    """A time field rendered as ``<input type="time">``."""
+
     input_type = "time"
     default_format = "%H:%M"
 
 
 class NativeDateTimeInput(_NativeFormatInput, DateTimeInput):
+    """A datetime field rendered as ``<input type="datetime-local">``."""
+
     input_type = "datetime-local"
     default_format = "%Y-%m-%dT%H:%M"

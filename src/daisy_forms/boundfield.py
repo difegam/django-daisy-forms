@@ -89,10 +89,12 @@ class InvalidAttributeError(ValueError):
 
 
 def merge_class(existing: str | None, extra: str) -> str:
+    """Join two class strings, skipping empty parts."""
     return " ".join(part for part in (existing, extra) if part)
 
 
 def option_text(value: object) -> str:
+    """Return ``value`` as text, with ``None`` as an empty string."""
     return "" if value is None else str(value)
 
 
@@ -260,6 +262,7 @@ class DaisyBoundField(BoundField):
 
     @property
     def template_name(self) -> str:
+        """Return the template override if set, otherwise Django's field template."""
         if self.template_override is not None:
             if not self.template_override.strip():
                 raise TemplateDoesNotExist(

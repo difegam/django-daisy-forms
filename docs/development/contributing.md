@@ -79,7 +79,7 @@ All pull requests are reviewed for code quality, style, test coverage, documenta
 
 ## Release process
 
-Releases are managed by the maintainers. Run `just release-notes` to draft the release with Claude Code CLI. It sends commits, diffs, and CHANGELOG sections to generate suggested changes and write them to `.release/release.md`. Review the draft and add its entries to CHANGELOG.md under a `## [X.Y.Z] - YYYY-MM-DD` heading.
+Releases are managed by the maintainers. Run `just release-notes` to draft the release with Claude Code CLI. It sends commits, diffs, and CHANGELOG sections to generate suggested changes and write them to `.release/release.md`. Pass `--from REF` and `--to REF` to change the commit range (default: latest tag to `HEAD`), `--out DIR` for the output directory, `--model NAME` to choose the Claude model, or `--dry-run` to write the context and prompt without calling Claude. Nothing in the repository is changed. Review the draft and add its entries to CHANGELOG.md under a `## [X.Y.Z] - YYYY-MM-DD` heading.
 
 Run `just bump-patch`, `just bump-minor`, or `just bump-major` to update the version and lockfile. Run `just skill-refresh` to update the agent skill. Open a pull request with version, changelog, and skill changes and merge it.
 

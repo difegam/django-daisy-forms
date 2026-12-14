@@ -1,6 +1,11 @@
 {
   "aliveStatusCodes": [200, 206, 429],
   "retryOn429": false,
+  "ignorePatterns": [
+    {
+      "pattern": "^https://github\\.com/difegam/django-daisy-forms/(compare|releases/tag)/"
+    }
+  ],
   "replacementPatterns": [
     {
       "pattern": "^https://raw\\.githubusercontent\\.com/difegam/django-daisy-forms/main/",

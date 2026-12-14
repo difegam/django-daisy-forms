@@ -3,13 +3,14 @@ name: django-daisy-forms
 description: >-
   Use when installing, configuring, writing templates for, or reviewing code that uses
   django-daisy-forms (daisyUI 5 forms for Django): FORM_RENDERER, DaisyFormRenderer,
-  {% daisy_field %}, daisy_forms_css and Tailwind @source, Toggle or Native date widgets,
+  DaisyHorizontalFormRenderer, {% daisy_field %}, fieldsets and daisy_fields, dynamic or
+  table formsets with formset.js, daisy_forms_css and Tailwind @source, Toggle or Native date widgets,
   htmx form validation, or errors such as daisy_forms.E001, daisy_forms.W001,
   "Attribute is not allowed", or unstyled Django form fields.
 argument-hint: "[setup|form|tailwind|htmx|review] [path]"
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # django-daisy-forms
@@ -19,7 +20,7 @@ setting switches every `{{ form }}`, `{{ formset }}` and `{{ field.as_field_grou
 The renderer adds the daisyUI classes, error variants and ARIA attributes. Templates
 never write them by hand.
 
-This skill describes django-daisy-forms **0.1.0**. Its version always equals the
+This skill describes django-daisy-forms **0.2.0**. Its version always equals the
 package release it documents. Before writing code, compare it with the installed
 package (`uv pip show django-daisy-forms` or `python -m pip show django-daisy-forms`):
 
@@ -55,6 +56,8 @@ argument is a settings file, template, form module or directory to work on.
 
 - The renderer is `FORM_RENDERER = "daisy_forms.renderers.DaisyFormRenderer"`, not
   `TemplatesSetting`. `INSTALLED_APPS` needs both `"django.forms"` and `"daisy_forms"`.
+  `DaisyHorizontalFormRenderer` puts every label beside its control; use it globally or
+  as a form's `default_renderer`.
 - Tailwind never scans `site-packages`. Generate the class list with
   `python manage.py daisy_forms_css --output <path>` and `@import` that file after
   daisyUI. Never add an `@source` that points into `.venv` or `site-packages`.
@@ -70,10 +73,16 @@ argument is a settings file, template, form module or directory to work on.
   django-crispy-forms or hand-built layouts for these.
 - `class=` and `class+=` both append to the daisyUI control classes. Neither replaces
   them. Use `wrapper_class=` for grid, spacing, or responsive classes on the field group.
-- These attributes raise `TemplateSyntaxError` when the template compiles: `on*`,
-  `hx-on*`, `x-on*`, `x-init` (with or without a `data-` prefix), `aria-invalid` and
-  `aria-describedby`. Use `hx-*` attributes or a script, and use `help_text` to describe
-  a field.
+- Attribute names are lowercased, then these are rejected: `on*`, `hx-on*`, `x-on*`,
+  `x-init` (with or without a `data-` prefix), Alpine shorthands such as `@click` and
+  `:class`, `aria-invalid` and `aria-describedby`. Named `{% daisy_field %}` arguments
+  raise `TemplateSyntaxError` when the template compiles, `widget_attrs` keys when the
+  field renders, and `daisy_fields` keys raise `ImproperlyConfigured`. Use `hx-*`
+  attributes, `x-bind:class`, or a script, and use `help_text` to describe a field.
+- For formsets whose rows people add or remove, include
+  `daisy_forms/formset_table.html` or `daisy_forms/formset_dynamic.html` and load
+  `{% static 'daisy_forms/js/formset.js' %}`. Do not write custom add/remove JavaScript
+  or clone `empty_form` by hand; without the script the `DELETE` checkbox still works.
 - `prefix`/`suffix` work only on stock single-line inputs (text, email, number, URL…).
   `choices="inline"` works only on stock `RadioSelect` and `CheckboxSelectMultiple`.
   Any other combination raises `TemplateSyntaxError`.
@@ -101,8 +110,11 @@ Report each finding with file, line, problem and fix.
 
 - Hand-written widget markup or component classes for form fields, including
   daisyUI 4 classes (`input-bordered`, `select-bordered`, `form-control`, `label-text`).
-- Disallowed attributes in `{% daisy_field %}` (inline handlers, `aria-invalid`,
-  `aria-describedby`) and `+=` on anything other than `class`.
+- Disallowed attributes in `{% daisy_field %}`, `widget_attrs` or `daisy_fields`
+  (inline handlers, Alpine `@`/`:` shorthands, `aria-invalid`, `aria-describedby`) and
+  `+=` on anything other than `class`.
+- Hand-rolled formset add/remove scripts where `formset.js` and the opt-in formset
+  templates would do.
 - `prefix`/`suffix` or `choices` on unsupported widgets. Unquoted string values.
 - Leftovers from other form libraries (`crispy_forms`, `|crispy`, `widget_tweaks`
   `render_field`) that duplicate or fight the renderer.

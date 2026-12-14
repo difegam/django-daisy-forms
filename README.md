@@ -75,8 +75,8 @@ python manage.py daisy_forms_css --output static/src/daisy-forms.css
 ```
 
 Read the [full documentation](https://difegam.github.io/django-daisy-forms/) for guides on rendering, validation,
-per-field control, layouts, Tailwind CSS, and themes, plus the API reference
-and troubleshooting.
+per-field control, layouts, formsets, Tailwind CSS, themes, and Django Cotton,
+plus the API reference and troubleshooting.
 
 ## Why django-daisy-forms
 

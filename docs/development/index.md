@@ -64,7 +64,7 @@ An agent skill lives in `skills/django-daisy-forms`, published through the skill
 The site is built with [Zensical](https://zensical.org/) from `docs/` and `zensical.toml`:
 
 ```bash
-just doc-serve         # Live preview at http://localhost:8000
+just doc-serve         # Live preview at http://localhost:1031
 just doc-format        # Format the Markdown
 just doc-build         # Strict build; fails on warnings
 just doc-llms          # Generate site/llms.txt (run after doc-build)

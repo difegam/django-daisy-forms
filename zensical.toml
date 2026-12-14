@@ -9,16 +9,26 @@ extra_css = ["stylesheets/extra.css"]
 docs_dir = "docs"
 site_dir = "site"
 use_directory_urls = true
-dev_addr = "localhost:8000"
+dev_addr = "localhost:1031"
 
 nav = [
     { Home = "index.md" },
     { "Getting Started" = [
         { Overview = "getting-started/index.md" },
         { "Why Django Daisy Forms" = "getting-started/why.md" },
+        { "Migrating from django-crispy-forms" = "getting-started/migrating-from-crispy-forms.md" },
+    ] },
+    { Tutorial = [
+        { Overview = "tutorial/index.md" },
+        { "1. Basics" = "tutorial/01-basics.md" },
+        { "2. Per-field control" = "tutorial/02-per-field-control.md" },
+        { "3. Fieldsets and rows" = "tutorial/03-fieldsets-and-rows.md" },
+        { "4. Horizontal layout and addons" = "tutorial/04-horizontal-addons.md" },
+        { "5. Formsets with JavaScript" = "tutorial/05-formsets.md" },
     ] },
     { Guide = [
         { Overview = "guide/index.md" },
+        { Fundamentals = "guide/fundamentals.md" },
         { "Rendering Forms" = "guide/rendering.md" },
         { "Validation & Errors" = "guide/validation.md" },
         { "Per-Field Control" = "guide/per-field-control.md" },
@@ -28,6 +38,9 @@ nav = [
         { "Tailwind CSS Integration" = "guide/tailwind-css.md" },
         { "Themes" = "guide/themes.md" },
         { "Troubleshooting" = "guide/troubleshooting.md" },
+    ] },
+    { Concepts = [
+        { "How rendering works" = "concepts/how-rendering-works.md" },
     ] },
     { Reference = [
         { Overview = "reference/index.md" },
@@ -39,7 +52,12 @@ nav = [
     ] },
     { Recipes = [
         { Overview = "recipes/index.md" },
-        { "HTMX Form Validation" = "recipes/htmx-form-validation.md" },
+        { "Whole-form validation with HTMX 2" = "recipes/htmx-form-validation.md" },
+        { "Styled login form" = "recipes/styled-login-form.md" },
+        { "Inline radio and checkbox groups" = "recipes/inline-radio-checkbox.md" },
+        { "Prefix and suffix addons" = "recipes/prefix-suffix-addons.md" },
+        { "Custom widget passthrough" = "recipes/custom-widget-passthrough.md" },
+        { "Tailwind CSS check in CI" = "recipes/tailwind-ci-check.md" },
     ] },
     { "AI Integration" = "ai-integration.md" },
     { Development = [

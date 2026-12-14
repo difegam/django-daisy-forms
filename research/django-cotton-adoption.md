@@ -19,7 +19,7 @@ The highest-value lessons are Cotton’s explicit component prop declarations (`
 
 ## Wedge
 
-The defensible wedge is a **renderer-first DaisyUI field contract with optional component composition**. Cotton demonstrates how to make field composition pleasant: declare component-level inputs such as `field`, `hide_label`, and a wrapper `class`; expose defaults in `c-vars`; and use named slots for app-owned adornments. Keep the two attribute channels distinct: Cotton `attrs` land on markup in the component template, while Django widget attributes affect the control rendered by the field. The package already distinguishes `wrapper_class` (field group layout) from `class` (widget classes), while Django widget attrs carry `hx-*`, `data-*`, `aria-*`, and Alpine attributes. [Package per-field API](../guide/per-field-control.md), [Cotton reusable form fields](https://django-cotton.com/docs/form-fields), [Cotton attributes](https://django-cotton.com/docs/attributes)
+The defensible wedge is a **renderer-first DaisyUI field contract with optional component composition**. Cotton demonstrates how to make field composition pleasant: declare component-level inputs such as `field`, `hide_label`, and a wrapper `class`; expose defaults in `c-vars`; and use named slots for app-owned adornments. Keep the two attribute channels distinct: Cotton `attrs` land on markup in the component template, while Django widget attributes affect the control rendered by the field. The package already distinguishes `wrapper_class` (field group layout) from `class` (widget classes), while Django widget attrs carry `hx-*`, `data-*`, `aria-*`, and Alpine attributes. [Package per-field API](../docs/guide/per-field-control.md), [Cotton reusable form fields](https://django-cotton.com/docs/form-fields), [Cotton attributes](https://django-cotton.com/docs/attributes)
 
 Recommended adapter shape for a consuming project:
 
@@ -36,7 +36,7 @@ Recommended adapter shape for a consuming project:
 </div>
 ```
 
-This example intentionally limits `wrapper_class` to layout and forwards the remaining Cotton attributes to the widget through the package's new `widget_attrs` mapping option. Attributes such as `hx-*`, Alpine, `data-*`, and ordinary ARIA attrs follow Django's widget rendering and escaping; package-managed accessibility attrs and inline event handlers remain rejected. Cotton can forward `:attrs="attrs"` between Cotton components, but the receiving component must explicitly map them to the widget rather than emit them on the wrapper. [Cotton attributes](https://django-cotton.com/docs/attributes), [attribute proxying](https://django-cotton.com/docs/attribute-proxying), [package template-tag API](../reference/template-tags.md)
+This example intentionally limits `wrapper_class` to layout and forwards the remaining Cotton attributes to the widget through the package's new `widget_attrs` mapping option. Attributes such as `hx-*`, Alpine, `data-*`, and ordinary ARIA attrs follow Django's widget rendering and escaping; package-managed accessibility attrs and inline event handlers remain rejected. Cotton can forward `:attrs="attrs"` between Cotton components, but the receiving component must explicitly map them to the widget rather than emit them on the wrapper. [Cotton attributes](https://django-cotton.com/docs/attributes), [attribute proxying](https://django-cotton.com/docs/attribute-proxying), [package template-tag API](../docs/reference/template-tags.md)
 
 Adopt these DX patterns in docs and recipes:
 
@@ -78,7 +78,7 @@ For compatibility, keep package templates usable on Django 5.2. Native `{% parti
 
 ### P1: reduce maintenance and improve discovery
 
-- Add a short “Using with Django Cotton” guide and a minimal app-owned adapter example; link it from setup, HTMX, and template customization docs. See [Django Cotton](../guide/cotton.md).
+- Add a short “Using with Django Cotton” guide and a minimal app-owned adapter example; link it from setup, HTMX, and template customization docs. See [Django Cotton](../docs/guide/cotton.md).
 - Explain attribute destinations in a table: `class` → widget, `wrapper_class` → outer field group, other permitted HTML attributes → widget, semantic Cotton props → component only.
 - Keep `widget_attrs` narrowly scoped to widget HTML attributes; do not add a generic `attrs` argument that could be confused with Cotton's wrapper attrs or Django's widget attrs.
 - Add integration coverage in the consuming application or a tiny compatibility fixture, not a hard Cotton dependency in the package’s core test matrix.

@@ -1,6 +1,6 @@
 # Template tags
 
-django-daisy-forms provides one template tag: `{% daisy_field %}`. This page documents its full API.
+`{% daisy_field %}` renders one bound field with per-field overrides. This page documents its full API. For a guided introduction, see [Per-field control](../guide/per-field-control.md).
 
 ## Loading the tag library
 
@@ -13,6 +13,21 @@ django-daisy-forms provides one template tag: `{% daisy_field %}`. This page doc
 ```django
 {% daisy_field <bound_field> [options] [attributes] %}
 ```
+
+For example, with an `EmailField` named `email`:
+
+```django
+{% daisy_field form.email label="Work email" class+="input-sm" %}
+```
+
+```html
+<div class="fieldset">
+<label class="fieldset-legend" for="id_email">Work email<span class="text-error" aria-hidden="true"> *</span></label>
+<input type="email" name="email" maxlength="320" class="input input-sm w-full" required id="id_email">
+</div>
+```
+
+Option and attribute names are case-insensitive and rendered lowercased. The tag also accepts the same options in a form's [`daisy_fields`](../guide/per-field-control.md#declaring-options-on-the-form), except `widget_attrs`.
 
 ## Options
 
@@ -134,28 +149,25 @@ TemplateSyntaxError: Attribute is not allowed: onclick
 
 ## Error handling
 
-Invalid field names raise ValueError at render time:
+Errors fall in two groups. Argument errors surface when the template compiles:
 
-```django
-{% daisy_field form.nonexistent %}
-```
+| Usage                                  | Error                                                     |
+| -------------------------------------- | --------------------------------------------------------- |
+| `{% daisy_field %}`                    | `TemplateSyntaxError: daisy_field requires a bound field` |
+| `foo` (no `=`)                         | `TemplateSyntaxError: Invalid daisy_field attribute: foo` |
+| `onclick="..."`, `aria-invalid="..."`  | `TemplateSyntaxError: Attribute is not allowed: onclick`  |
+| `label+="x"` (any name except `class`) | `TemplateSyntaxError: Only class supports +=`             |
 
-```
-ValueError: {% daisy_field %} expected a bound field, got ''.
-```
+Value errors surface when the field renders:
 
-A field whose `bound_field_class` is a plain BoundField opts out of the package. Passing it to the tag raises TemplateSyntaxError.
-
-Unsupported option values raise TemplateSyntaxError when the field renders:
-
-| Usage                                                                                        | Error                                                                               |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `choices="grid"`                                                                             | `choices must be set to 'inline'.`                                                  |
-| `choices="inline"` on a non-choice widget                                                    | `choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.`   |
-| `prefix` or `suffix` on a hidden, checkbox, radio, textarea, file, or custom-template widget | `prefix and suffix require a stock widget rendered with daisyUI's input component.` |
-
-`+=` on any attribute other than `class` fails when the template compiles with
-`Only class supports +=`.
+| Usage                                                                                        | Error                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `form.nonexistent`                                                                           | `ValueError: {% daisy_field %} expected a bound field, got ''.`                                                                                                  |
+| A field with a plain `BoundField` (opted out, or renderer not set)                           | `TemplateSyntaxError: {% daisy_field %} cannot be used on a field that opts out of DaisyBoundField ...`                                                          |
+| `choices="grid"`                                                                             | `TemplateSyntaxError: choices must be set to 'inline'.`                                                                                                          |
+| `choices="inline"` on a non-choice widget                                                    | `TemplateSyntaxError: choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.`                                                           |
+| `prefix` or `suffix` on a hidden, checkbox, radio, textarea, file, or custom-template widget | `TemplateSyntaxError: prefix and suffix require a stock widget rendered with daisyUI's input component.`                                                         |
+| `widget_attrs=` with a non-mapping or an unsupported value                                   | `TemplateSyntaxError: widget_attrs must resolve to a mapping.` and the other messages in [Troubleshooting](../guide/troubleshooting.md#widget_attrs-is-rejected) |
 
 ## How it works
 
@@ -202,3 +214,5 @@ The tag never mutates the original form or bound field.
   </div>
 </form>
 ```
+
+Next: [Templates](templates.md).

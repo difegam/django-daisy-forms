@@ -34,6 +34,8 @@ _ATTRIBUTE_RE = re.compile(
 
 @dataclass
 class DaisyFieldNode(template.Node):
+    """Node for ``{% daisy_field %}``: renders a bound field with per-call options."""
+
     field: FilterExpression
     attributes: list[tuple[str, FilterExpression]]
 
@@ -67,6 +69,7 @@ class DaisyFieldNode(template.Node):
 
 @register.tag("daisy_field")
 def daisy_field(parser: Parser, token: Token) -> DaisyFieldNode:
+    """Compile ``{% daisy_field field option=value ... %}`` into a node."""
     bits = token.split_contents()
     if len(bits) < 2:
         raise TemplateSyntaxError("daisy_field requires a bound field")

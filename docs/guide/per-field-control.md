@@ -1,6 +1,6 @@
 # Per-field control
 
-For one-off fields, the `{% daisy_field %}` template tag lets you customize classes, labels, templates, and attributes without touching the form class.
+Change one field's classes, label, layout, or HTML attributes from the template with `{% daisy_field %}`. The form class stays untouched, and the tag never mutates the form.
 
 ![The daisy_field tag renders an input with input-sm and hx attributes, then a field with onclick fails with TemplateSyntaxError: Attribute is not allowed: onclick](../assets/demo/field.gif)
 
@@ -8,10 +8,23 @@ For one-off fields, the `{% daisy_field %}` template tag lets you customize clas
 
 Load the tag library and pass the bound field:
 
-```django
-{% load daisy_forms %}
-{% daisy_field form.email %}
-```
+=== "Template"
+
+    ```django
+    {% load daisy_forms %}
+    {% daisy_field form.email class+="input-sm" hx-post="/validate/email/" hx-trigger="blur" %}
+    ```
+
+=== "Rendered"
+
+    ```html
+    <div class="fieldset">
+    <label class="fieldset-legend" for="id_email">Email<span class="text-error" aria-hidden="true"> *</span></label>
+    <input type="email" name="email" maxlength="320" class="input input-sm w-full" hx-post="/validate/email/" hx-trigger="blur" required id="id_email">
+    </div>
+    ```
+
+The tag works only when `FORM_RENDERER` is set to the package renderer. With Django's default renderer it raises an error (see [Errors](#errors)).
 
 ## Adding classes
 
@@ -115,7 +128,7 @@ email = forms.EmailField(
 
 ## Disallowed attributes
 
-The tag rejects inline event handlers (`on*`, `hx-on*`, `x-on*`, `x-init` with optional `data-` prefix) and managed attributes (`aria-invalid`, `aria-describedby`) to prevent security issues and conflicts. Attempting to use these raises a `TemplateSyntaxError` when the template compiles:
+The tag rejects inline event handlers (`on*`, `hx-on*`, `x-on*`, `x-init`, each with an optional `data-` prefix) and the managed attributes `aria-invalid` and `aria-describedby`. A literal attribute name is checked when the template compiles:
 
 ```django
 {% daisy_field form.email onclick="alert('hi')" %}
@@ -125,17 +138,19 @@ The tag rejects inline event handlers (`on*`, `hx-on*`, `x-on*`, `x-init` with o
 TemplateSyntaxError: Attribute is not allowed: onclick
 ```
 
-## Invalid field names
+## Errors
 
-Passing a non-bound-field argument raises a `ValueError` at render time:
+| Cause                                         | Exception and message                                                                                   | Raised  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
+| Inline handler or managed `aria-*` attribute  | `TemplateSyntaxError: Attribute is not allowed: onclick`                                                | Compile |
+| `+=` on a name other than `class`             | `TemplateSyntaxError: Only class supports +=`                                                           | Compile |
+| Argument that is not `name=value`             | `TemplateSyntaxError: Invalid daisy_field attribute: foo`                                               | Compile |
+| No field argument                             | `TemplateSyntaxError: daisy_field requires a bound field`                                               | Compile |
+| Misspelled field or form missing from context | `ValueError: {% daisy_field %} expected a bound field, got ''.`                                         | Render  |
+| Field opted out, or renderer not set          | `TemplateSyntaxError: {% daisy_field %} cannot be used on a field that opts out of DaisyBoundField ...` | Render  |
+| `widget_attrs` is not a mapping               | `TemplateSyntaxError: widget_attrs must resolve to a mapping.`                                          | Render  |
 
-```django
-{% daisy_field form.nonexistent %}
-```
-
-```text
-ValueError: {% daisy_field %} expected a bound field, got ''.
-```
+The same attribute rules apply inside a `daisy_fields` mapping, where violations raise `ImproperlyConfigured` instead. See [Troubleshooting](troubleshooting.md) for fixes.
 
 ## How it works
 
@@ -162,3 +177,5 @@ class MyForm(forms.Form):
 ```
 
 Render opted-out fields with `{{ field }}` instead of `{% daisy_field %}`. Passing an opted-out field to the tag raises a `TemplateSyntaxError`.
+
+Next: [Django Cotton](cotton.md) or [Layouts & addons](layouts-addons.md).

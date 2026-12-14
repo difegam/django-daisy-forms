@@ -45,3 +45,5 @@ API reference for django-daisy-forms.
     [:octicons-arrow-right-24: System checks](system-checks.md)
 
 </div>
+
+Looking for a fix instead? See [Troubleshooting](../guide/troubleshooting.md).

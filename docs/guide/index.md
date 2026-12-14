@@ -1,71 +1,32 @@
 # Guide
 
-Learn how django-daisy-forms works, from basic rendering to advanced customization.
+The guide explains how django-daisy-forms renders forms and how to change that output. Each page opens with the problem it solves, shows a minimal example, and ends with a link to the next page.
 
-<div class="grid cards" markdown>
+New to the package? Start with [Getting started](../getting-started/index.md), then read [Fundamentals](fundamentals.md) to build the example form that later pages reuse.
 
-- :material-cube-outline:{ .lg .middle } **Rendering forms**
+## Choose a page
 
-    ______________________________________________________________________
+| You want to...                                       | Read                                        |
+| ---------------------------------------------------- | ------------------------------------------- |
+| See which daisyUI class each widget gets             | [Rendering forms](rendering.md)             |
+| Show errors, help text, and htmx validation          | [Validation & errors](validation.md)        |
+| Change one field without touching the form class     | [Per-field control](per-field-control.md)   |
+| Forward attributes from a Cotton component           | [Django Cotton](cotton.md)                  |
+| Lay out horizontal fields, fieldsets, inline choices | [Layouts & addons](layouts-addons.md)       |
+| Let people add and remove formset rows               | [Formsets](formsets.md)                     |
+| Get the package classes into your Tailwind build     | [Tailwind CSS integration](tailwind-css.md) |
+| Switch daisyUI themes                                | [Themes](themes.md)                         |
+| Fix a problem                                        | [Troubleshooting](troubleshooting.md)       |
 
-    How Django widgets map to daisyUI components.
+## Two ways to configure a field
 
-    [:octicons-arrow-right-24: Rendering](rendering.md)
+Every field option works in two places. Pick the one that matches how widely it applies.
 
-- :material-check-circle-outline:{ .lg .middle } **Validation & errors**
+| Where                                     | Use it for                                                 | Example                                          |
+| ----------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| `daisy_fields` or `fieldsets` on the form | Defaults that `{{ form }}` and every template should honor | `daisy_fields = {"price": {"prefix": "$"}}`      |
+| `{% daisy_field %}` in a template         | A one-off change on a single page                          | `{% daisy_field form.price class+="input-sm" %}` |
 
-    ______________________________________________________________________
+The two layer: options from the tag are added on top of the form's `daisy_fields`. See [Per-field control](per-field-control.md).
 
-    Server-side validation, accessible error display, and htmx integration.
-
-    [:octicons-arrow-right-24: Validation](validation.md)
-
-- :material-tune:{ .lg .middle } **Per-field control**
-
-    ______________________________________________________________________
-
-    The `{% daisy_field %}` template tag for customizing individual fields.
-
-    [:octicons-arrow-right-24: Per-field control](per-field-control.md)
-
-- :material-puzzle-outline:{ .lg .middle } **Django Cotton**
-
-    ______________________________________________________________________
-
-    Compose field rendering with optional, app-owned Django template components.
-
-    [:octicons-arrow-right-24: Django Cotton](cotton.md)
-
-- :material-view-grid-plus-outline:{ .lg .middle } **Layouts & addons**
-
-    ______________________________________________________________________
-
-    Horizontal fields, fieldsets, inline choices, and text prefix/suffix addons.
-
-    [:octicons-arrow-right-24: Layouts](layouts-addons.md)
-
-- :material-table-row-plus-after:{ .lg .middle } **Formsets**
-
-    ______________________________________________________________________
-
-    Card and table formsets with accessible add and remove controls.
-
-    [:octicons-arrow-right-24: Formsets](formsets.md)
-
-- :material-palette:{ .lg .middle } **Tailwind CSS integration**
-
-    ______________________________________________________________________
-
-    Generating the CSS source file and CI setup.
-
-    [:octicons-arrow-right-24: Tailwind CSS](tailwind-css.md)
-
-- :material-palette-swatch:{ .lg .middle } **Themes**
-
-    ______________________________________________________________________
-
-    Using daisyUI themes with `data-theme`.
-
-    [:octicons-arrow-right-24: Themes](themes.md)
-
-</div>
+Next: [Rendering forms](rendering.md).

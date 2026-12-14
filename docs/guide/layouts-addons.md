@@ -1,6 +1,6 @@
 # Layouts & addons
 
-Fields stay stacked by default. django-daisy-forms provides opt-in layouts for horizontal fields, inline choices, and text addons.
+Fields stack by default. Opt in to horizontal labels, inline radio and checkbox choices, text addons, and grouped sections when a form needs more structure.
 
 ![Before and after: default stacked form fields compared with horizontal labels, inline choices, and price addons](../images/forms-before-after.png)
 
@@ -62,7 +62,15 @@ It does **not** work with:
 - Widgets with custom choice templates
 - Any other value besides `inline`
 
-Unsupported combinations raise a `TemplateSyntaxError` at render time.
+Unsupported combinations raise a `TemplateSyntaxError` at render time:
+
+```django
+{% daisy_field form.country choices="inline" %}  {# country is a Select #}
+```
+
+```text
+TemplateSyntaxError: choices='inline' requires a stock RadioSelect or CheckboxSelectMultiple widget.
+```
 
 ## Text addons
 
@@ -118,7 +126,11 @@ They do **not** work with:
 - Widgets with custom templates
 - `Textarea`, `Select`, and other non-`input` widgets
 
-Unsupported combinations raise a `TemplateSyntaxError` at render time.
+Unsupported combinations raise a `TemplateSyntaxError` at render time:
+
+```text
+TemplateSyntaxError: prefix and suffix require a stock widget rendered with daisyUI's input component.
+```
 
 ### Text only
 
@@ -158,6 +170,14 @@ class SignupForm(forms.Form):
 - `"collapse"` in `classes` renders the section as a daisyUI `collapse` on `<details>`, so it works without JavaScript. It opens automatically when one of its fields has an error. Other classes are added to the section.
 - Visible fields that no fieldset lists render after the fieldsets, without a wrapper. Hidden fields always render at the end.
 - An unknown or repeated field name, a malformed entry, or a row of more than four fields raises `ImproperlyConfigured` when the form renders.
+
+A bad declaration fails when the form renders. For example:
+
+```text
+ImproperlyConfigured: SignupForm.fieldsets names an unknown field: 'nope'.
+ImproperlyConfigured: SignupForm.fieldsets lists 'email' more than once.
+ImproperlyConfigured: SignupForm.fieldsets rows hold at most 4 fields.
+```
 
 Forms without `fieldsets` render exactly as before. Forms in a formset use their own `fieldsets`.
 
@@ -206,3 +226,5 @@ When you need full control over the markup, use ordinary Django template markup 
   </div>
 </form>
 ```
+
+Next: [Formsets](formsets.md).

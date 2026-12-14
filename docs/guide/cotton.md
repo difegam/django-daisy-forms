@@ -1,6 +1,6 @@
 # Django Cotton
 
-django-daisy-forms works with Django Cotton as an optional template composition layer. Keep the form renderer as the source of field markup; use Cotton for app-owned wrappers, slots, and layouts. Cotton is not installed or configured by this package.
+Wrap the package's field markup in your own Django Cotton components, and forward HTML attributes from the component call to the input. Cotton is an optional template composition layer. Keep the form renderer as the source of field markup; use Cotton for app-owned wrappers, slots, and layouts. Cotton is not installed or configured by this package.
 
 For setup, follow [Cotton's quickstart](https://django-cotton.com/docs/quickstart). With Django's standard template configuration, Cotton is installed as `django_cotton`; keep `FORM_RENDERER` pointed at the package renderer:
 
@@ -84,4 +84,6 @@ The field component forwards widget-level HTMX attributes, while the view choose
 
 See [HTMX form validation](../recipes/htmx-form-validation.md) for a complete response example. Cotton's [attribute](https://django-cotton.com/docs/attributes), [attribute proxying](https://django-cotton.com/docs/attribute-proxying), [component](https://django-cotton.com/docs/components), and [slot](https://django-cotton.com/docs/c-slot) documentation covers the component syntax.
 
-For background on this integration pattern, see [Django Cotton adoption](../research/django-cotton-adoption.md) and [the rendering ecosystem review](../research/django-form-rendering-ecosystem.md).
+If a forwarded attribute is rejected, see the `widget_attrs` entries in [Troubleshooting](troubleshooting.md#widget_attrs-is-rejected).
+
+Next: [Layouts & addons](layouts-addons.md).

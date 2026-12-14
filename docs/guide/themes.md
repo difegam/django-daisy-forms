@@ -1,89 +1,65 @@
 # Themes
 
-The package uses daisyUI component classes, so any daisyUI theme applies through `data-theme` with nothing to configure in the package.
+daisyUI themes are plain CSS. Set `data-theme` and every form inside picks up the colors. The package has no theme setting.
 
 ![The same signup form switching between the dark, cupcake, synthwave, nord, and retro daisyUI themes](../assets/demo/themes.gif)
 
-## Applying a theme
+## Apply a theme
 
-Set `data-theme` on the `<html>` element or any container. All forms inside use that theme. To apply a theme to a specific form:
+Set `data-theme` on `<html>` to theme the whole page:
 
 ```html
-<form data-theme="cupcake">
-  <!-- This form uses the cupcake theme -->
+<html data-theme="cupcake">
+```
+
+Set it on any container, including a single form, to theme only that part:
+
+```html
+<form method="post" data-theme="cupcake">
+  {{ form }}
 </form>
 ```
 
-## Available themes
+The form renders the same markup in every theme. Only the CSS variables change.
 
-daisyUI ships with 32 themes. Some popular ones:
+## Theme list
 
-- `light` (default)
-- `dark`
-- `cupcake`
-- `bumblebee`
-- `emerald`
-- `corporate`
-- `synthwave`
-- `retro`
-- `cyberpunk`
-- `valentine`
-- `halloween`
-- `garden`
-- `forest`
-- `aqua`
-- `lofi`
-- `pastel`
-- `fantasy`
-- `wireframe`
-- `black`
-- `luxury`
-- `dracula`
-- `cmyk`
-- `autumn`
-- `business`
-- `acid`
-- `lemonade`
-- `night`
-- `coffee`
-- `winter`
-- `dim`
-- `nord`
-- `sunset`
+daisyUI 5 ships the themes in its [theme documentation](https://daisyui.com/docs/themes/): `light` (default), `dark`, `cupcake`, `bumblebee`, `emerald`, `corporate`, `synthwave`, `retro`, `cyberpunk`, `valentine`, `halloween`, `garden`, `forest`, `aqua`, `lofi`, `pastel`, `fantasy`, `wireframe`, `black`, `luxury`, `dracula`, `cmyk`, `autumn`, `business`, `acid`, `lemonade`, `night`, `coffee`, `winter`, `dim`, `nord`, and `sunset`. That page is the source for the current list and previews.
 
-See the [daisyUI themes documentation](https://daisyui.com/docs/themes/) for the full list and previews.
+## Switch themes at runtime
 
-## Theme switching
+=== "Plain JavaScript"
 
-To let users switch themes, use JavaScript to set `data-theme`:
+    ```html
+    <select onchange="document.documentElement.setAttribute('data-theme', this.value)">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="cupcake">Cupcake</option>
+    </select>
+    ```
 
-```html
-<select onchange="document.documentElement.setAttribute('data-theme', this.value)">
-  <option value="light">Light</option>
-  <option value="dark">Dark</option>
-  <option value="cupcake">Cupcake</option>
-  <option value="synthwave">Synthwave</option>
-</select>
-```
+=== "Alpine.js"
 
-Or with Alpine.js:
+    ```html
+    <div x-data="{ theme: 'light' }">
+      <select x-model="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
 
-```html
-<div x-data="{ theme: 'light' }">
-  <select x-model="theme" @change="document.documentElement.setAttribute('data-theme', theme)">
-    <option value="light">Light</option>
-    <option value="dark">Dark</option>
-  </select>
+      <form :data-theme="theme">
+        <!-- Form uses the selected theme -->
+      </form>
+    </div>
+    ```
 
-  <form :data-theme="theme">
-    <!-- Form uses the selected theme -->
-  </form>
-</div>
-```
+!!! warning "Inline handlers and CSP"
 
-## System preference
+    The plain JavaScript tab uses an inline `onchange` handler, which a strict Content Security Policy blocks. Attach the listener from a script file instead. The `{% daisy_field %}` tag rejects inline handlers on fields for the same reason; this applies to your own markup only.
 
-To respect the user's system preference:
+## Follow the system preference
+
+Add a script to the page `<head>` so the theme is set before first paint:
 
 ```html
 <script>
@@ -92,37 +68,39 @@ To respect the user's system preference:
 </script>
 ```
 
-## No package configuration
+daisyUI can also do this in CSS, with no script. Mark one theme as the default and one as the dark preference:
 
-The package has no theme setting. Themes are pure CSS through `data-theme`, so use daisyUI's theme system directly.
-
-## Custom themes
-
-You can create custom daisyUI themes in your Tailwind config:
-
-```js
-// tailwind.config.js
-module.exports = {
-  daisyui: {
-    themes: [
-      "light",
-      "dark",
-      {
-        mytheme: {
-          "primary": "#ff00ff",
-          "secondary": "#00ffff",
-          // ...
-        },
-      },
-    ],
-  },
+```css
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
 }
 ```
 
-Then use your custom theme:
+The `--prefersdark` theme applies when the visitor's system prefers dark mode and no `data-theme` is set. See the [daisyUI themes documentation](https://daisyui.com/docs/themes/).
+
+## Custom themes
+
+In Tailwind 4 and daisyUI 5, themes are configured in CSS with the `@plugin` directive, not in `tailwind.config.js`:
+
+```css
+@import "tailwindcss";
+@plugin "daisyui";
+@plugin "daisyui/theme" {
+  name: "mytheme";
+  default: false;
+  color-scheme: light;
+
+  /* --color-base-*, --color-primary, --color-secondary, ... */
+}
+@import "./daisy-forms.css";
+```
+
+Then select it:
 
 ```html
 <html data-theme="mytheme">
 ```
 
-See the [daisyUI custom themes documentation](https://daisyui.com/docs/themes/#-5) for details.
+A custom theme must define every color, radius, size, and effect variable. Copy the complete template from the [daisyUI themes documentation](https://daisyui.com/docs/themes/#how-to-add-a-new-custom-theme).
+
+Next: [Troubleshooting](troubleshooting.md).

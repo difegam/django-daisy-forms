@@ -4,31 +4,39 @@ django-daisy-forms keeps validation server-authoritative. Errors come from Djang
 
 ![Submitting an invalid email returns 422 and the form re-renders with input-error, aria-invalid, and aria-describedby; fixing the email and choosing a plan returns 200](../assets/demo/validate.gif)
 
-## How errors are rendered
+## Valid and invalid output
+
+Validation stays in Django. Submit `email="invalid"` to a form with an `EmailField` and `help_text="We never share it."`, and the field re-renders with error markup.
+
+=== "Valid"
+
+    ```html
+    <div class="fieldset">
+      <label class="fieldset-legend" for="id_email">Email<span class="text-error" aria-hidden="true"> *</span></label>
+      <p class="label" id="id_email_helptext">We never share it.</p>
+      <input type="email" name="email" value="you@example.com" maxlength="320" required aria-describedby="id_email_helptext" class="input w-full" id="id_email">
+    </div>
+    ```
+
+=== "Invalid"
+
+    ```html
+    <div class="fieldset">
+      <label class="fieldset-legend" for="id_email">Email<span class="text-error" aria-hidden="true"> *</span></label>
+      <p class="label" id="id_email_helptext">We never share it.</p>
+      <ul class="text-error text-sm" id="id_email_error"><li>Enter a valid email address.</li></ul>
+      <input type="email" name="email" value="invalid" maxlength="320" required aria-invalid="true" aria-describedby="id_email_helptext id_email_error" class="input input-error w-full" id="id_email">
+    </div>
+    ```
+
+The invalid output is the golden file `tests/golden/invalid_scalar.html`, which the test suite compares against the rendered field (`assertHTMLEqual`).
 
 When a field fails validation, the package:
 
-1. Adds `aria-invalid="true"` to the control
-2. Renders an error list with `id="{auto_id}_error"`
-3. Adds `aria-describedby="{auto_id}_helptext {auto_id}_error"` to link the control to both help text and errors
-4. Applies the `-error` variant to the daisyUI component class
-
-Example of an invalid email field:
-
-```html
-<div class="fieldset">
-  <label class="fieldset-legend" for="id_email">Email</label>
-  <p class="label" id="id_email_helptext">We never share it.</p>
-  <ul class="text-error text-sm" id="id_email_error">
-    <li>Enter a valid email address.</li>
-  </ul>
-  <input type="email" name="email" value="invalid"
-         class="input input-error w-full"
-         aria-invalid="true"
-         aria-describedby="id_email_helptext id_email_error"
-         id="id_email">
-</div>
-```
+1. Adds `aria-invalid="true"` to the control.
+2. Renders an error list with `id="{auto_id}_error"`.
+3. Adds `aria-describedby="{auto_id}_helptext {auto_id}_error"` to link the control to both help text and errors.
+4. Applies the `-error` variant to the daisyUI component class (`input-error`).
 
 ## Error IDs
 
@@ -47,7 +55,7 @@ Help text is rendered with `id="{auto_id}_helptext"` and is always present when 
 <p class="label" id="id_email_helptext">We never share it.</p>
 ```
 
-Help text is escaped unless it is marked safe with `mark_safe()`. This is a deliberate divergence from Django's documented behavior (which says help text is not escaped).
+Help text is escaped unless it is marked safe with `mark_safe()`. Django's own field help text is not escaped by default, so this is stricter than Django.
 
 ## Client-side validation
 
@@ -101,6 +109,7 @@ def contact(request):
 The template uses `hx-post` and `hx-target` to swap the form fragment:
 
 ```django
+{% load daisy_forms %}
 <form id="contact-form" method="post" action="{% url 'contact' %}"
       hx-post="{% url 'contact' %}" hx-target="#contact-form"
       hx-swap="outerHTML">
@@ -110,7 +119,7 @@ The template uses `hx-post` and `hx-target` to swap the form fragment:
 </form>
 ```
 
-Configure htmx to swap `422` responses by adding a meta tag:
+Configure htmx to swap `422` responses by adding a meta tag. Without it, htmx discards the response and the page shows no errors (see [Troubleshooting](troubleshooting.md#validation-errors-do-not-appear-after-an-htmx-request)):
 
 ```html
 <meta name="htmx-config" content='{"responseHandling":[
@@ -140,13 +149,24 @@ Formset non-form errors render the same way.
 
 ## Required fields
 
-Required fields get a red asterisk in the label:
+A required field gets an asterisk in its label (`field.field.required`):
 
 ```html
-<label class="fieldset-legend" for="id_email">
-  Email
-  <span class="text-error" aria-hidden="true">*</span>
-</label>
+<label class="fieldset-legend" for="id_email">Email<span class="text-error" aria-hidden="true"> *</span></label>
 ```
 
+The asterisk is hidden from assistive technology. The `required` attribute carries the meaning there.
+
 The `required` attribute on the input comes from Django's field definition.
+
+## Field-level validation as you type
+
+To validate a single field on blur, post just that field and return its re-rendered group. Pass the htmx attributes through the tag:
+
+```django
+{% daisy_field form.email hx-post="/validate/email/" hx-trigger="blur" hx-target="closest .fieldset" hx-swap="outerHTML" %}
+```
+
+The `/validate/email/` view builds the form with the posted data, accesses `form["email"]`, and returns `{{ form.email.as_field_group }}`. The attributes are ordinary widget attributes, so the tag accepts them. Inline handlers such as `hx-on:click` are rejected (see [Per-field control](per-field-control.md#disallowed-attributes)).
+
+Next: [Per-field control](per-field-control.md).

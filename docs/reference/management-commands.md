@@ -1,6 +1,6 @@
 # Management commands
 
-django-daisy-forms provides one management command: `daisy_forms_css`. This command generates the Tailwind CSS source file.
+The package provides one management command, `daisy_forms_css`. It writes the Tailwind source file that makes your build keep the package's classes.
 
 ## daisy_forms_css
 
@@ -14,13 +14,17 @@ This creates a file with an inline source listing all package classes.
 
 Options:
 
-**--output PATH** — Output file path (default: daisy-forms.css in the current directory).
+| Option                | Effect                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `--output PATH`       | Output file. Defaults to `daisy-forms.css` in the current directory. Missing parent directories are created.                            |
+| `--check`             | Compare the file with what would be generated. Writes nothing. A missing or different file raises `CommandError: <path> is out of date.` and exits with status 1. |
+| `--print-source-path` | Print `@source "<path to the package templates>";` and exit. Writes no file. For local development only.                               |
 
-**--check** — Exit with status 1 if the file is missing or differs from what would be generated. Useful for CI to catch drift. Does not write the file.
+The command takes `all_classes()` from `daisy_forms.classes`, sorts the names, and writes one `@source inline()` directive under a version comment. Run it after installation, after every upgrade, and in CI with `--check`.
 
-**--print-source-path** — Print a path-based source directive instead of writing a file. For local development only. Path-based source breaks across environments and containers, so use inline() for production.
+!!! note
 
-The command imports all_classes() from daisy_forms.classes, sorts them alphabetically, writes the inline source directive, and adds a version header. Run after installation, after upgrading, and in CI with --check.
+    Like any management command, it runs Django's system checks first. Fix reported errors, or pass `--skip-checks`.
 
 ### Committing the file
 
@@ -65,3 +69,5 @@ Commit the generated file to your repository. This ensures that:
     - name: Check daisy-forms CSS
       run: python manage.py daisy_forms_css --output static/src/daisy-forms.css --check
     ```
+
+Next: [Tailwind CSS integration](../guide/tailwind-css.md) or [System checks](system-checks.md).

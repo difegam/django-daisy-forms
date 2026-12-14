@@ -1,6 +1,6 @@
 # Widgets
 
-django-daisy-forms maps Django widgets to daisyUI components through a class registry. This page documents the mapping and the custom widgets the package provides.
+Look up which daisyUI class a widget gets, and use the package's `Toggle` and native date and time widgets. For the markup each widget produces, see [Rendering forms](../guide/rendering.md).
 
 ## Widget class mapping
 
@@ -146,3 +146,5 @@ INPUT_TYPE_CLASSES: Final[Mapping[str, str | None]] = {
 `LAYOUT_CLASSES` lists the layout classes used in the package templates. The
 `daisy_forms_css` command combines it with every component class and its
 `-error` variant to write the `@source inline()` file.
+
+Next: [Management commands](management-commands.md).

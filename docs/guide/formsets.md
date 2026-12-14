@@ -1,6 +1,6 @@
 # Formsets
 
-`{{ formset }}` renders the management form, non-form errors, and each form in turn. For formsets where people add and remove rows, the package ships two opt-in templates and a small script.
+Let people add and remove formset rows without writing JavaScript. `{{ formset }}` renders the management form, non-form errors, and each form in turn. For add and remove, the package ships two opt-in templates and a small script.
 
 ## Templates
 
@@ -65,3 +65,7 @@ Without the script the Add and Remove buttons stay hidden, and the `DELETE` chec
 ## Translations
 
 Button labels and announcements ("Remove", "Undo remove", "Add another", "Add {model}", "Row added.") are translatable with Django's i18n. The Add label uses the model's `verbose_name` for model formsets.
+
+If the buttons do nothing or the script returns 404, see [Troubleshooting](troubleshooting.md#add-and-remove-buttons-do-nothing).
+
+Next: [Tailwind CSS integration](tailwind-css.md).

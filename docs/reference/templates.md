@@ -1,10 +1,10 @@
 # Templates
 
-django-daisy-forms provides a set of templates that you can override in your project. This page documents every overridable template and its structure.
+Override any package template by placing a file with the same name in your project. This page lists every template, its context, and its source.
 
 ## Override mechanism
 
-To override a package template, create a file with the same name in your project's template directory. For example, to override the field template:
+Create a file with the same name in a directory listed in your `TEMPLATES` `DIRS`. For example, to override the field template, add `templates/daisy_forms/field.html`:
 
 ```python
 # settings.py
@@ -17,9 +17,7 @@ TEMPLATES = [
 ]
 ```
 
-```text
-templates/daisy_forms/field.html
-```
+`DIRS` is searched before app directories, so your file wins. To change the template for one field only, use the tag's `template=` option instead.
 
 Template names are public API. Renaming them is a breaking change.
 
@@ -158,3 +156,5 @@ Field templates receive a `field` variable that is a `DaisyBoundField` instance.
 - `field.use_fieldset` — whether to use `<fieldset>` (True for radio/checkbox groups)
 - `field.field.required` — whether the field is required
 - `field.field.widget` — the widget instance
+
+Next: [Widgets](widgets.md).
